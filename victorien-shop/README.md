@@ -108,6 +108,11 @@ Le site est relié au dépôt GitHub.
 
 La résolution de configuration a été vérifiée avec l'outil officiel `@netlify/config` : que le *Base directory* de Netlify soit vide ou égal à `victorien-shop`, c'est bien `victorien-shop/netlify.toml` qui est utilisé (build, 4 redirections, 5 règles d'en-têtes, Edge Function). Les réglages de l'interface Netlify sont remplacés par ce fichier.
 
+Vérifié aussi avec `netlify build` (CLI officielle) sur une copie propre du dépôt : installation, build Vite, en-têtes et redirections passent. L'Edge Function fonctionne sous **Deno** (le moteur des Edge Functions Netlify) avec le même test que sous Node :
+```bash
+deno run --allow-net=localhost:4173 --allow-env=BASE_URL tests/edge-seo.test.mjs
+```
+
 Le `sitemap.xml` est régénéré à chaque déploiement. Après avoir ajouté beaucoup de produits, relancer un déploiement (ou créer un *build hook*).
 
 ### Google Search Console
