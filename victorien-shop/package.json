@@ -8,7 +8,10 @@
     "build": "node scripts/build-seo.mjs && vite build",
     "preview": "vite preview --port 4173",
     "seed:sql": "node scripts/generate-seed-sql.mjs",
-    "test:e2e": "node tests/e2e.mjs"
+    "test:e2e": "node tests/e2e.mjs",
+    "test:unit": "node tests/supabase-adapter.test.mjs",
+    "test:edge": "node tests/edge-seo.test.mjs",
+    "test:rls": "bash scripts/test-rls.sh"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0"

@@ -92,7 +92,7 @@ Le site est relié au dépôt GitHub.
 - `victorien-shop/netlify.toml` définit le build (`npm run build` → `dist`), les URLs propres, les en-têtes de sécurité (CSP, HSTS…) et le cache.
 - L'Edge Function `netlify/edge-functions/seo.js` remplit le titre, la description et l'image des pages produit et catégorie pour Google et les aperçus WhatsApp, et répond 404 pour un produit inexistant.
 
-Si Netlify affiche encore l'ancien site : dans **Site configuration › Build & deploy**, vérifier que *Base directory* = `victorien-shop` (ou vide), *Build command* = `npm run build` et *Publish directory* = `dist`. Le fichier `netlify.toml` a priorité sur ces réglages.
+La résolution de configuration a été vérifiée avec l'outil officiel `@netlify/config` : que le *Base directory* de Netlify soit vide ou égal à `victorien-shop`, c'est bien `victorien-shop/netlify.toml` qui est utilisé (build, 4 redirections, 5 règles d'en-têtes, Edge Function). Les réglages de l'interface Netlify sont remplacés par ce fichier.
 
 Le `sitemap.xml` est régénéré à chaque déploiement. Après avoir ajouté beaucoup de produits, relancer un déploiement (ou créer un *build hook*).
 
@@ -122,11 +122,14 @@ Le référencement prépare l'indexation mais ne garantit ni délai ni position.
 ## 7. Tests
 
 ```bash
+npm run test:unit                         # requêtes envoyées à Supabase (sans serveur) : 8 vérifications
 npm run build && npm run preview &        # serveur sur :4173
-npm run test:e2e                          # Playwright : 4 appareils, menu, catalogue, admin, WhatsApp
-node tests/edge-seo.test.mjs              # Edge Function SEO
-PGHOST=… PGPORT=… PGUSER=postgres scripts/test-rls.sh   # 42 tests RLS sur PostgreSQL local
+npm run test:e2e                          # Playwright : 4 appareils, menu, catalogue, admin, WhatsApp (18)
+npm run test:edge                         # Edge Function SEO (serveur :4173 requis)
+PGHOST=… PGPORT=… PGUSER=postgres npm run test:rls   # 42 tests RLS sur PostgreSQL local
 ```
+
+Non couvert par les tests automatiques : la connexion réelle (Supabase Auth) et l'envoi réel d'images (Storage). À vérifier une fois le projet Supabase créé : se connecter sur `/admin`, créer un produit avec une photo, le publier, puis le voir sur le site.
 
 ---
 
