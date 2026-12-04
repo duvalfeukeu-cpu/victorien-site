@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- @include head -->
+  <title>All Products | Search the Catalogue | VICTORIEN</title>
+  <meta name="description" content="Search every VICTORIEN product: scented candles, resin creations, home decor, accessories and fresh produce. Filter by universe and category." />
+  <link rel="canonical" href="%SITE_URL%/catalog/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="%SITE_URL%/catalog/" />
+  <meta property="og:title" content="All Products | VICTORIEN" />
+  <meta property="og:description" content="Search every VICTORIEN product, from scented candles to fresh produce." />
+  <meta property="og:image" content="%SITE_URL%/assets/images/og-default.jpg" />
+</head>
+<body data-page="catalog">
+  <!-- @include header -->
+  <main id="main">
+    <section class="page-hero page-hero--lifestyle">
+      <div class="container">
+        <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">All Products</li></ol></nav>
+        <span class="eyebrow">Catalogue</span>
+        <h1>All products</h1>
+        <p class="lead">Search across both universes, then filter by category.</p>
+      </div>
+    </section>
+    <section class="section">
+      <div class="container" data-catalog></div>
+    </section>
+  </main>
+  <!-- @include footer -->
+  <script type="module" src="/src/pages/catalog.js"></script>
+</body>
+</html>

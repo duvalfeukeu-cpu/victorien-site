@@ -1,0 +1,45 @@
+import { esc, safeUrl } from '../lib/utils.js';
+
+const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+
+export const adminIcons = {
+  dashboard: svg('<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>'),
+  products: svg('<path d="M20 7 12 3 4 7v10l8 4 8-4Z"/><path d="m4 7 8 4 8-4M12 11v10"/>'),
+  categories: svg('<path d="M4 6h16M4 12h16M4 18h10"/>'),
+  settings: svg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>'),
+  plus: svg('<path d="M12 5v14M5 12h14"/>'),
+  star: svg('<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/>'),
+  upload: svg('<path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>'),
+};
+
+/** Promise-based confirmation dialog. */
+export function confirmDialog({ title, text, okLabel = 'Delete' }) {
+  const dlg = document.querySelector('[data-confirm]');
+  dlg.querySelector('[data-confirm-title]').textContent = title;
+  dlg.querySelector('[data-confirm-text]').textContent = text;
+  dlg.querySelector('[data-confirm-ok]').textContent = okLabel;
+  dlg.returnValue = '';
+  dlg.showModal();
+  return new Promise((resolve) => {
+    dlg.addEventListener('close', () => resolve(dlg.returnValue === 'ok'), { once: true });
+  });
+}
+
+export const branchBadge = (b) => `<span class="badge badge--${esc(b)}">${b === 'lifestyle' ? 'Lifestyle' : 'Agriculture'}</span>`;
+export const statusBadge = (s) => `<span class="badge badge--${s === 'published' ? 'published' : 'draft'}">${s === 'published' ? 'Published' : 'Draft'}</span>`;
+
+export function thumb(url) {
+  const u = safeUrl(url);
+  return u ? `<img src="${esc(u.replace(/-960\.webp$/, '-480.webp'))}" alt="" loading="lazy" />` : '';
+}
+
+/** Run an async action with a busy button and a toast on error. */
+export async function withBusy(btn, label, fn) {
+  const old = btn?.innerHTML;
+  if (btn) { btn.disabled = true; btn.textContent = label; }
+  try {
+    return await fn();
+  } finally {
+    if (btn) { btn.disabled = false; btn.innerHTML = old; }
+  }
+}

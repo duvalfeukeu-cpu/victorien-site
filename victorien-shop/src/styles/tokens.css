@@ -1,0 +1,57 @@
+/* ==========================================================
+   VICTORIEN — Design tokens
+   One brand, two photographic universes.
+   ========================================================== */
+:root {
+  /* Core palette */
+  --ivory: #F5F0E6;          /* Warm Ivory — main background */
+  --paper: #FBF8F2;          /* lighter ivory for cards */
+  --ivory-2: #EDE6D8;        /* darker ivory for blocks */
+  --forest: #304B39;         /* Forest Green — common brand colour */
+  --forest-deep: #24392B;
+  --terracotta: #C28C63;     /* Terracotta — lifestyle details (fills, never small text) */
+  --terracotta-ink: #8E5C3B; /* text-safe terracotta (4.9:1 on ivory) */
+  --gold: #B69A63;           /* Champagne gold — hairlines and tiny premium details */
+  --sage: #DDE5D5;           /* Sage Green — agriculture blocks */
+  --sage-soft: #EAEFE4;
+  --charcoal: #25231F;       /* Deep Charcoal — main text */
+  --muted: #655F55;          /* secondary text (5.5:1 on ivory) */
+  --line: rgba(37, 35, 31, 0.12);
+  --line-strong: rgba(37, 35, 31, 0.24);
+  --danger: #B3261E;
+  --success: #2F6B45;
+
+  /* Typography */
+  --font-serif: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --font-sans: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-base: 1rem;
+  --fs-md: 1.125rem;
+  --fs-lg: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  --fs-xl: clamp(1.6rem, 1.3rem + 1.4vw, 2.4rem);
+  --fs-2xl: clamp(2.1rem, 1.5rem + 2.8vw, 3.6rem);
+  --fs-3xl: clamp(2.5rem, 1.6rem + 4vw, 4.6rem);
+
+  /* Spacing (8px scale) */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.5rem;
+  --sp-6: 2rem;
+  --sp-7: 3rem;
+  --sp-8: 4rem;
+  --sp-9: 6rem;
+  --section-y: clamp(3.5rem, 2.5rem + 4vw, 6.5rem);
+
+  /* Shape & motion */
+  --radius-sm: 6px;
+  --radius: 12px;
+  --radius-lg: 20px;
+  --shadow-sm: 0 1px 2px rgba(37, 35, 31, 0.06);
+  --shadow: 0 12px 32px -16px rgba(37, 35, 31, 0.28);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --container: 1200px;
+  --header-h: 68px;
+}

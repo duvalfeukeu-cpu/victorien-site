@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- @include head -->
+  <title>Contact VICTORIEN | Order or Ask on WhatsApp</title>
+  <meta name="description" content="Contact VICTORIEN on WhatsApp to order a lifestyle product, ask about fresh produce or request information about agricultural services." />
+  <link rel="canonical" href="%SITE_URL%/contact/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="%SITE_URL%/contact/" />
+  <meta property="og:title" content="Contact VICTORIEN" />
+  <meta property="og:description" content="Order or ask for information directly on WhatsApp." />
+  <meta property="og:image" content="%SITE_URL%/assets/images/og-default.jpg" />
+</head>
+<body data-page="contact">
+  <!-- @include header -->
+  <main id="main">
+    <section class="page-hero page-hero--lifestyle">
+      <div class="container">
+        <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Contact</li></ol></nav>
+        <span class="eyebrow">Contact</span>
+        <h1>Let's talk on WhatsApp</h1>
+        <p class="lead">Orders, personalisation, fresh produce or agricultural services: send us a message and we will reply directly.</p>
+      </div>
+    </section>
+    <section class="section">
+      <div class="container contact-grid">
+        <div class="contact-card">
+          <h2>Contact details</h2>
+          <ul class="contact-list" data-contact-list></ul>
+          <p class="product-note mt-5" data-contact-note></p>
+        </div>
+        <form class="contact-card form-grid" data-contact-form novalidate>
+          <div>
+            <h2>Send a request</h2>
+            <p class="product-note mt-2">Your message opens in WhatsApp, ready to send. Nothing is stored on this website.</p>
+          </div>
+          <div class="field">
+            <label for="cf-name">Your name</label>
+            <input class="input" id="cf-name" name="name" autocomplete="name" required maxlength="80" />
+          </div>
+          <div class="field">
+            <label for="cf-topic">Topic</label>
+            <select id="cf-topic" name="topic">
+              <option value="an order from the lifestyle shop">Lifestyle &amp; Shop order</option>
+              <option value="scented candles or gift sets">Scented candles &amp; gift sets</option>
+              <option value="a personalised resin creation">Personalised resin creation</option>
+              <option value="fresh produce">Fresh produce</option>
+              <option value="your agricultural services">Agricultural services</option>
+              <option value="something else">Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cf-message">Message</label>
+            <textarea class="textarea" id="cf-message" name="message" required maxlength="1000" placeholder="Tell us what you are looking for (product, quantity, personalisation, date…)"></textarea>
+          </div>
+          <p class="error-state" data-form-error role="alert" hidden></p>
+          <button class="btn btn-primary" type="submit"><!-- @include icon-whatsapp -->Continue on WhatsApp</button>
+        </form>
+      </div>
+    </section>
+  </main>
+  <!-- @include footer -->
+  <script type="module" src="/src/pages/contact.js"></script>
+</body>
+</html>
