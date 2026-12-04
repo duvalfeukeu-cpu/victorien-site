@@ -133,6 +133,10 @@ function renderShell() {
             <button class="btn btn-ghost-light" type="button" data-signout>Sign out</button>
           </div>
         </header>
+        ${demo ? `<div class="demo-banner" role="note">
+          <p><strong>Demo mode:</strong> changes are saved in this browser only and are not visible to visitors yet.</p>
+          <a class="btn btn-sm btn-outline" href="#/settings/data">Export my changes</a>
+        </div>` : ''}
         <main class="admin-main" id="admin-view" tabindex="-1"></main>
       </div>
       <nav class="admin-tabs" aria-label="Admin">${links}</nav>
@@ -160,7 +164,7 @@ async function route() {
         destroyView = param ? await renderProductForm(view, ctx, param) : await renderProducts(view, ctx);
         break;
       case 'categories': destroyView = await renderCategories(view, ctx); break;
-      case 'settings': destroyView = await renderSettings(view, ctx); break;
+      case 'settings': destroyView = await renderSettings(view, ctx, param); break;
       default: destroyView = await renderDashboard(view, ctx);
     }
   } catch (e) {

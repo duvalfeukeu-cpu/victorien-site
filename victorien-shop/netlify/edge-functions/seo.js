@@ -5,7 +5,9 @@
  * pages are rendered in the browser from the database. Search engines and
  * WhatsApp / Facebook link previews need the title, description and image in
  * the HTML itself, so this function fills the <!--SEO--> block of the template
- * before it is sent, and answers 404 for unknown slugs.
+ * before it is sent, and answers 404 for unknown slugs. On category pages it
+ * also renders the heading block (<!--HERO-->), so the <h1> is in the HTML and
+ * the page does not shift when the script loads.
  *
  * Data: Supabase REST with the public anon key (RLS returns published rows only),
  * or /data/seed.json while Supabase is not configured.
@@ -122,6 +124,33 @@ export function buildProductSeo(p, origin) {
   });
 }
 
+function heroImage(url) {
+  if (!url || !(url.startsWith('/') && !url.startsWith('//')) && !url.startsWith('https://')) return '';
+  const sizes = '(min-width: 900px) 45vw, 100vw';
+  const attrs = /-960\.webp$/.test(url)
+    ? `src="${esc(url)}" srcset="${esc(url.replace(/-960\.webp$/, '-480.webp'))} 480w, ${esc(url)} 960w" sizes="${sizes}"`
+    : `src="${esc(url)}"`;
+  return `<div class="category-hero-media"><img ${attrs} alt="" width="960" height="600" fetchpriority="high" /></div>`;
+}
+
+/** Same markup as src/pages/category.js renders, so the page does not move when the script runs. */
+export function buildCategoryHero(c) {
+  const label = BRANCH_LABEL[c.branch];
+  const media = heroImage(c.cover_image);
+  return `<section class="category-hero branch-${c.branch}" data-hero data-prerendered>
+      <div class="container">
+        <nav class="breadcrumbs" aria-label="Breadcrumb"><ol data-crumbs><li><a href="/">Home</a></li><li><a href="/${c.branch}/">${esc(label)}</a></li><li aria-current="page">${esc(c.name)}</li></ol></nav>
+        <div class="category-hero-inner${media ? '' : ' no-media'}" data-hero-inner>
+          <div class="split-copy">
+            <span class="eyebrow${c.branch === 'lifestyle' ? ' eyebrow--lifestyle' : ''}" data-branch-label>${esc(label)}</span>
+            <h1 data-title>${esc(c.name)}</h1>
+            <p class="lead" data-desc>${esc(c.description || '')}</p>
+          </div>${media}
+        </div>
+      </div>
+    </section>`;
+}
+
 export function buildCategorySeo(c, origin) {
   const url = `${origin}/${c.branch}/${encodeURIComponent(c.slug)}`;
   return block({
@@ -176,7 +205,9 @@ export default async function seo(request, context) {
     return new Response(html.replace(/<!--SEO-->[\s\S]*?<!--\/SEO-->/, seoBlock), { status: 404, headers });
   }
   const seoBlock = section === 'product' ? buildProductSeo(item, url.origin) : buildCategorySeo(item, url.origin);
-  return new Response(html.replace(/<!--SEO-->[\s\S]*?<!--\/SEO-->/, seoBlock), { status: response.status, headers });
+  let out = html.replace(/<!--SEO-->[\s\S]*?<!--\/SEO-->/, seoBlock);
+  if (section !== 'product') out = out.replace(/<!--HERO-->[\s\S]*?<!--\/HERO-->/, buildCategoryHero(item));
+  return new Response(out, { status: response.status, headers });
 }
 
 export const config = {

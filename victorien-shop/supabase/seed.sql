@@ -40,5 +40,6 @@ Contact us for quantities, prices and availability.', null, 'XAF', '/assets/imag
 Get in touch to learn more about our production.', null, 'XAF', '/assets/images/agriculture/farm-production/tomato-field-rows-960.webp', array['/assets/images/agriculture/farm-production/tomato-field-staking-960.webp']::text[], 'c0000000-0000-4000-8000-000000000006', 'agriculture', 'available', false, 'published', '2026-12-04T09:00:00Z')
 on conflict (id) do nothing;
 
-update public.settings set business_name = 'VICTORIEN', currency = 'XAF'
-where id = 1 and business_name = 'VICTORIEN';
+-- Settings are applied only while they have never been filled in from the admin.
+update public.settings set business_name = 'VICTORIEN', whatsapp_number = '', email = '', phone = '', location = '', currency = 'XAF', facebook_url = '', instagram_url = '', tiktok_url = '', contact_note = ''
+where id = 1 and whatsapp_number = '' and email = '' and phone = '' and location = '';

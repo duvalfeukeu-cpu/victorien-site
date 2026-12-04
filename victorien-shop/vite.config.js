@@ -42,6 +42,26 @@ function cleanUrls() {
 }
 
 /** `<!-- @include header -->` inserts src/partials/header.html; `%SITE_URL%` becomes the absolute site URL. */
+/** Preloads the two Latin font files used above the fold (their names are hashed at build). */
+function preloadFonts() {
+  const wanted = [/fraunces-latin-opsz-normal-.*\.woff2$/, /manrope-latin-wght-normal-.*\.woff2$/];
+  return {
+    name: 'victorien-preload-fonts',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, ctx) {
+        if (!ctx.bundle || html.includes('name="robots" content="noindex')) return html;
+        const files = Object.keys(ctx.bundle).filter((f) => wanted.some((re) => re.test(f)));
+        return {
+          html,
+          tags: files.map((f) => ({ tag: 'link', attrs: { rel: 'preload', href: `/${f}`, as: 'font', type: 'font/woff2', crossorigin: '' }, injectTo: 'head' })),
+        };
+      },
+    },
+  };
+}
+
 function htmlPartials(siteUrl) {
   return {
     name: 'victorien-html-partials',
@@ -66,7 +86,7 @@ export default defineConfig(({ mode }) => {
   const siteUrl = (env.SITE_URL || process.env.URL || 'http://localhost:4173').replace(/\/$/, '');
   return {
     appType: 'mpa',
-    plugins: [htmlPartials(siteUrl), cleanUrls()],
+    plugins: [htmlPartials(siteUrl), cleanUrls(), preloadFonts()],
     build: {
       outDir: 'dist',
       emptyOutDir: true,

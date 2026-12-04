@@ -22,6 +22,31 @@ async function loadSeed() {
   return res.json();
 }
 
+export const EXPORT_FORMAT = 'victorien-catalogue';
+
+/** Checks a demo export before it replaces the browser data (also used by scripts/import-demo-export.mjs). */
+export function validateExport(data) {
+  const bad = (msg) => { throw new StoreError(`This file cannot be imported: ${msg}.`); };
+  if (!data || typeof data !== 'object') bad('it is not a VICTORIEN export');
+  if (data.format && data.format !== EXPORT_FORMAT) bad('it is not a VICTORIEN export');
+  const { settings, categories, products } = data;
+  if (!settings || typeof settings !== 'object' || Array.isArray(settings)) bad('settings are missing');
+  if (!Array.isArray(categories) || !Array.isArray(products)) bad('categories or products are missing');
+  const catIds = new Set();
+  for (const c of categories) {
+    if (!c?.id || !c.name || !c.slug || !['lifestyle', 'agriculture'].includes(c.branch)) bad(`category “${c?.name ?? '?'}” is incomplete`);
+    catIds.add(c.id);
+  }
+  const slugs = new Set();
+  for (const p of products) {
+    if (!p?.id || !p.name || !p.slug) bad(`product “${p?.name ?? '?'}” is incomplete`);
+    if (!catIds.has(p.category_id)) bad(`product “${p.name}” has no valid category`);
+    if (slugs.has(p.slug)) bad(`the slug “${p.slug}” is used twice`);
+    slugs.add(p.slug);
+  }
+  return { settings, categories, products };
+}
+
 export function createLocalBackend() {
   let db;
 
@@ -149,6 +174,20 @@ export function createLocalBackend() {
       requireAdmin();
       await getDb();
       db.settings = { ...db.settings, ...input };
+      persist();
+    },
+
+    /* ---------- demo data transfer ---------- */
+    /** Everything changed in demo mode, in the same format as public/data/seed.json. */
+    async exportData() {
+      requireAdmin();
+      const { settings, categories, products } = await getDb();
+      return { format: EXPORT_FORMAT, version: 1, exported_at: now(), settings, categories, products: products.map(({ category: _c, ...p }) => p) };
+    },
+    async importData(data) {
+      requireAdmin();
+      const checked = validateExport(data);
+      db = checked;
       persist();
     },
 

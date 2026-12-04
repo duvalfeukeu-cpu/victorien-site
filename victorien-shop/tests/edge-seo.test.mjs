@@ -26,7 +26,16 @@ r = await run('/lifestyle/scented-candles');
 assert.equal(r.status, 200);
 assert.match(r.html, /<title>Scented Candles \| Lifestyle &amp; Shop \| VICTORIEN<\/title>/);
 assert.match(r.html, /rel="canonical" href="http:\/\/localhost:4173\/lifestyle\/scented-candles"/);
-console.log('ok - category page gets title and canonical');
+assert.match(r.html, /<h1 data-title>Scented Candles<\/h1>/);
+assert.match(r.html, /data-prerendered/);
+assert.match(r.html, /<li aria-current="page">Scented Candles<\/li>/);
+assert.match(r.html, /class="category-hero-media"><img src="\/assets\/images\/lifestyle\/scented-candles\/pink-bubble-candle-960\.webp"/);
+assert.doesNotMatch(r.html, /<!--HERO-->|Loading…/);
+console.log('ok - category page gets title, canonical and a pre-rendered heading (h1, breadcrumb, cover)');
+
+r = await run('/lifestyle/fashion-accessories');
+assert.match(r.html, /category-hero-inner no-media/, 'no cover image: no empty media box');
+console.log('ok - category without cover image');
 
 r = await run('/agriculture/scented-candles');
 assert.equal(r.status, 404, 'category in the wrong branch is a 404');

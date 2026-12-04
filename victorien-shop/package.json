@@ -7,11 +7,13 @@
     "dev": "vite",
     "build": "node scripts/build-seo.mjs && vite build",
     "preview": "vite preview --port 4173",
+    "import:export": "node scripts/import-demo-export.mjs",
     "seed:sql": "node scripts/generate-seed-sql.mjs",
     "test:e2e": "node tests/e2e.mjs",
     "test:unit": "node tests/supabase-adapter.test.mjs",
     "test:edge": "node tests/edge-seo.test.mjs",
     "test:a11y": "node tests/a11y.mjs",
+    "test:export": "node tests/demo-export.test.mjs",
     "test:rls": "bash scripts/test-rls.sh"
   },
   "dependencies": {

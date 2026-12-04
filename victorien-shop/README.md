@@ -23,6 +23,18 @@ Les polices (Fraunces et Manrope) sont hébergées sur le site (paquets `@fontso
 - **Tant que Supabase n'est pas configuré** (pas de variables `VITE_SUPABASE_*`), le site affiche le catalogue de départ (`public/data/seed.json`). L'admin fonctionne alors en **mode démo** : les modifications restent **dans le navigateur uniquement** et ne sont pas visibles des visiteurs.
 - **Dès que les variables Supabase sont définies**, tout passe par la base de données : connexion réelle, écritures autorisées par la RLS, images envoyées dans Supabase Storage.
 
+### Travailler dans l'admin avant la mise en service de Supabase
+En mode démo, un bandeau jaune rappelle que les modifications restent dans le navigateur. Pour ne rien perdre :
+1. **Admin › Settings › Demo data › Export my changes** télécharge un fichier `victorien-catalogue-AAAA-MM-JJ.json` (produits, photos, catégories, réglages : WhatsApp, e-mail, ville, réseaux sociaux…).
+2. Le même écran permet d'**importer** ce fichier dans un autre navigateur pour continuer, ou de revenir au catalogue de départ.
+3. Pour publier ces modifications sur le site :
+   ```bash
+   npm run import:export -- chemin/vers/victorien-catalogue-AAAA-MM-JJ.json
+   npm run build          # vérification
+   git add -A && git commit -m "Catalogue update" && git push
+   ```
+   Le script vérifie le fichier avec les mêmes règles que la base de données, enregistre les photos ajoutées dans `public/assets/images/uploads/`, remplace `public/data/seed.json` et régénère `supabase/seed.sql`. Le site publié affiche alors ce catalogue, et le même contenu sera chargé dans Supabase lors de sa mise en service (étape 2 ci-dessous). Les réglages ne sont appliqués dans Supabase que s'ils n'y ont jamais été remplis.
+
 ---
 
 ## 2. Arborescence
@@ -92,7 +104,7 @@ Copier `.env.example` en `.env` pour se connecter à Supabase en local.
 Le site est relié au dépôt GitHub.
 - `netlify.toml` à la racine du dépôt désigne `victorien-shop` comme **base directory**.
 - `victorien-shop/netlify.toml` définit le build (`npm run build` → `dist`), les URLs propres, les en-têtes de sécurité (CSP, HSTS…) et le cache.
-- L'Edge Function `netlify/edge-functions/seo.js` remplit le titre, la description et l'image des pages produit et catégorie pour Google et les aperçus WhatsApp, et répond 404 pour un produit inexistant.
+- L'Edge Function `netlify/edge-functions/seo.js` remplit le titre, la description et l'image des pages produit et catégorie pour Google et les aperçus WhatsApp, et répond 404 pour un produit inexistant. Sur les pages catégorie, elle écrit aussi le titre `h1`, le fil d'Ariane et l'image de couverture dans le HTML : la page ne bouge pas au chargement.
 
 La résolution de configuration a été vérifiée avec l'outil officiel `@netlify/config` : que le *Base directory* de Netlify soit vide ou égal à `victorien-shop`, c'est bien `victorien-shop/netlify.toml` qui est utilisé (build, 4 redirections, 5 règles d'en-têtes, Edge Function). Les réglages de l'interface Netlify sont remplacés par ce fichier.
 
@@ -129,8 +141,11 @@ npm run build && npm run preview &        # serveur sur :4173
 npm run test:e2e                          # Playwright : 4 appareils, menu, catalogue, admin, WhatsApp (18)
 npm run test:edge                         # Edge Function SEO (serveur :4173 requis)
 npm run test:a11y                         # accessibilité axe-core (WCAG 2.1 AA), toutes les pages et l'admin, mobile et ordinateur
+npm run test:export                       # mode démo : export, publication par le script, import dans l'admin (6)
 PGHOST=… PGPORT=… PGUSER=postgres npm run test:rls   # 42 tests RLS sur PostgreSQL local
 ```
+
+Audit Lighthouse (mobile, réseau lent simulé), avec l'Edge Function appliquée comme sur Netlify : performance 88 à 99 selon les pages, accessibilité, bonnes pratiques et SEO à 100, aucun décalage de mise en page (CLS 0).
 
 Non couvert par les tests automatiques : la connexion réelle (Supabase Auth) et l'envoi réel d'images (Storage). À vérifier une fois le projet Supabase créé : se connecter sur `/admin`, créer un produit avec une photo, le publier, puis le voir sur le site.
 

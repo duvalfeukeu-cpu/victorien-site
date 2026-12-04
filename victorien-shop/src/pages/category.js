@@ -27,7 +27,11 @@ if (!category || !b) {
   $('[data-title]').textContent = category.name;
   $('[data-desc]').textContent = category.description || '';
   $('[data-crumbs]').innerHTML = `<li><a href="/">Home</a></li><li><a href="${b.path}">${esc(b.label)}</a></li><li aria-current="page">${esc(category.name)}</li>`;
-  if (category.cover_image) {
+  // The edge function (netlify/edge-functions/seo.js) may already have rendered the heading block.
+  const prerendered = $('[data-hero]').hasAttribute('data-prerendered');
+  if (prerendered) {
+    /* cover image already in the HTML */
+  } else if (category.cover_image) {
     $('[data-hero-inner]').insertAdjacentHTML('beforeend',
       `<div class="category-hero-media"><img ${imgAttrs(category.cover_image, '(min-width: 900px) 45vw, 100vw')} alt="" width="960" height="600" /></div>`);
   } else {

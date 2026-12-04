@@ -94,3 +94,6 @@ p { margin: 0; }
   *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
   .js .reveal { opacity: 1; transform: none; }
 }
+
+/* Pages filled by JavaScript keep the footer below the fold until content arrives (no layout shift). */
+.main--dynamic { min-height: 100vh; min-height: 100svh; }
