@@ -14,6 +14,7 @@ const pages = {
   product: 'product/index.html',
   about: 'about/index.html',
   contact: 'contact/index.html',
+  privacy: 'privacy/index.html',
   admin: 'admin/index.html',
   notFound: '404.html',
 };
@@ -71,6 +72,8 @@ export default defineConfig(({ mode }) => {
       emptyOutDir: true,
       // Hashed JS/CSS go to /_app/ (cached forever); photos stay in /assets/images/.
       assetsDir: '_app',
+      // Fonts stay separate files: the CSP only allows fonts from this site (font-src 'self').
+      assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined),
       rollupOptions: {
         input: Object.fromEntries(Object.entries(pages).map(([k, v]) => [k, resolve(root, v)])),
       },

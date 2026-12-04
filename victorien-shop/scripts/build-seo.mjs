@@ -55,6 +55,7 @@ const urls = [
   { loc: '/catalog/', priority: '0.7' },
   { loc: '/about/', priority: '0.6' },
   { loc: '/contact/', priority: '0.6' },
+  { loc: '/privacy/', priority: '0.3' },
   ...categories.map((c) => ({ loc: `/${c.branch}/${encodeURIComponent(c.slug)}`, lastmod: day(c.updated_at), priority: '0.8' })),
   ...products.map((p) => ({ loc: `/product/${encodeURIComponent(p.slug)}`, lastmod: day(p.updated_at), priority: '0.7' })),
 ];

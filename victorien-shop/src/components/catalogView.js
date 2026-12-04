@@ -20,6 +20,7 @@ export async function mountCatalog(root, opts = {}) {
   const uid = Math.random().toString(36).slice(2, 7);
 
   root.innerHTML = `
+    <h2 class="visually-hidden">Products</h2>
     <div class="catalog-toolbar">
       <div class="toolbar-row">
         <div class="search-field">

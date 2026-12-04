@@ -39,7 +39,7 @@ export async function renderDashboard(view, ctx) {
     <div class="stats">${stats.map(([label, n, href, cls]) => `<a class="stat ${cls || ''}" href="${href}"><strong>${n}</strong><span>${label}</span></a>`).join('')}</div>
     <section class="panel">
       <h2>Category Overview</h2>
-      <div class="table-wrap"><table class="data-table">
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Category overview table"><table class="data-table">
         <thead><tr><th>Category</th><th>Branch</th><th class="num">Products</th><th class="num">Published</th><th class="num">Unavailable</th></tr></thead>
         <tbody>${rows || '<tr><td colspan="5">No categories yet.</td></tr>'}</tbody>
       </table></div>

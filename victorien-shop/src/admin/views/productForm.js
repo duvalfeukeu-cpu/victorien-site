@@ -106,7 +106,7 @@ export async function renderProductForm(view, ctx, id) {
         </section>
       </div>
 
-      <aside class="editor-aside panel">
+      <aside class="editor-aside panel" aria-label="Product preview">
         <h2>Preview</h2>
         <div class="preview-card" data-preview></div>
         <p class="hint mt-2">This is how the product card looks on the website.</p>

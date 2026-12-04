@@ -17,6 +17,8 @@ Site public **en anglais** réunissant deux univers, **Lifestyle & Shop** et **A
 
 Chaque page publique est un vrai fichier HTML, ce qui est meilleur pour le SEO et léger sur mobile. Le JavaScript charge ensuite les produits.
 
+Les polices (Fraunces et Manrope) sont hébergées sur le site (paquets `@fontsource-variable`) : aucune requête vers Google, et la CSP n'autorise que les polices du site.
+
 ### Mode démo / mode live
 - **Tant que Supabase n'est pas configuré** (pas de variables `VITE_SUPABASE_*`), le site affiche le catalogue de départ (`public/data/seed.json`). L'admin fonctionne alors en **mode démo** : les modifications restent **dans le navigateur uniquement** et ne sont pas visibles des visiteurs.
 - **Dès que les variables Supabase sont définies**, tout passe par la base de données : connexion réelle, écritures autorisées par la RLS, images envoyées dans Supabase Storage.
@@ -27,7 +29,7 @@ Chaque page publique est un vrai fichier HTML, ce qui est meilleur pour le SEO e
 
 ```
 victorien-shop/
-├── index.html, lifestyle/, agriculture/, catalog/, about/, contact/, 404.html   pages publiques
+├── index.html, lifestyle/, agriculture/, catalog/, about/, contact/, privacy/, 404.html   pages publiques
 ├── category/index.html     modèle des pages /lifestyle/<slug> et /agriculture/<slug>
 ├── product/index.html      modèle des pages /product/<slug>
 ├── admin/index.html        espace administrateur (/admin)
@@ -126,6 +128,7 @@ npm run test:unit                         # requêtes envoyées à Supabase (san
 npm run build && npm run preview &        # serveur sur :4173
 npm run test:e2e                          # Playwright : 4 appareils, menu, catalogue, admin, WhatsApp (18)
 npm run test:edge                         # Edge Function SEO (serveur :4173 requis)
+npm run test:a11y                         # accessibilité axe-core (WCAG 2.1 AA), toutes les pages et l'admin, mobile et ordinateur
 PGHOST=… PGPORT=… PGUSER=postgres npm run test:rls   # 42 tests RLS sur PostgreSQL local
 ```
 
@@ -141,5 +144,6 @@ Rien n'a été inventé. Ces éléments sont vides ou provisoires et se modifien
 - disponibilité réelle de chaque produit (valeurs de départ : *Available* ou *Made to order* pour les créations personnalisées) ;
 - photos des **babouches, bijoux et accessoires** (catégorie *Fashion & Accessories* vide pour l'instant) ;
 - description des **services agricoles** réellement proposés (catégorie vide, avec un bouton *Ask for Information*) ;
+- validation de la page **Privacy** (`/privacy/`) : elle décrit le fonctionnement réel du site, mais les engagements « nous utilisons vos coordonnées seulement pour vous répondre » et « vous pouvez demander la suppression d'une conversation » doivent être confirmés par Victorien ; une relecture juridique selon le pays est conseillée ;
 - logo et nom commercial définitif (le nom « VICTORIEN » se change dans *Settings*) ;
 - confirmation pour la photo du cadre cœur, qui porte le filigrane **« KIM DECO »** et montre une cliente, et pour la plaque de diplôme, qui porte un nom réel.

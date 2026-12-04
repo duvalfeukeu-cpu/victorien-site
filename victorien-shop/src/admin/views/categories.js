@@ -18,7 +18,7 @@ export async function renderCategories(view, ctx) {
           <article class="item" data-id="${esc(c.id)}">
             <div class="item-thumb">${thumb(c.cover_image)}</div>
             <div class="item-main">
-              <h3>${esc(c.name)}</h3>
+              <h2>${esc(c.name)}</h2>
               <div class="item-meta">${branchBadge(c.branch)} ${c.is_service ? '<span class="badge">Service</span>' : ''}<span>/${esc(c.branch)}/${esc(c.slug)}</span> · <span>${counts[c.id]} product(s)</span></div>
             </div>
             <div class="item-actions">

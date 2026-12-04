@@ -14,7 +14,7 @@ const require = createRequire(import.meta.url);
 const { chromium, devices } = require('playwright');
 const BASE = process.env.BASE_URL || 'http://localhost:4173';
 
-const PAGES = ['/', '/lifestyle/', '/agriculture/', '/catalog/', '/about/', '/contact/',
+const PAGES = ['/', '/lifestyle/', '/agriculture/', '/catalog/', '/about/', '/contact/', '/privacy/',
   '/lifestyle/scented-candles', '/lifestyle/fashion-accessories', '/agriculture/agricultural-services',
   '/product/pink-bubble-candle', '/product/fresh-tomatoes', '/product/nope', '/admin/'];
 const DEVICES = {

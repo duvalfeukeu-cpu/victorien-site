@@ -42,7 +42,7 @@ export async function renderProducts(view, ctx) {
       return `<article class="item" data-id="${esc(p.id)}">
         <div class="item-thumb">${thumb(p.main_image)}</div>
         <div class="item-main">
-          <h3>${esc(p.name)}</h3>
+          <h2>${esc(p.name)}</h2>
           <div class="item-meta">${branchBadge(p.branch)} ${statusBadge(p.status)} ${p.featured ? '<span class="badge badge--featured">★ Featured</span>' : ''}
             <span>${esc(p.category?.name ?? 'No category')}</span> · <span>${price ? esc(price) : 'Contact for Price'}</span> · <span>${esc(availabilityLabel(p.availability))}</span></div>
         </div>

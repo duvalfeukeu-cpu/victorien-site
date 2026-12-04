@@ -49,7 +49,7 @@ async function boot() {
     route();
   } catch (e) {
     console.error(e);
-    root.innerHTML = `<div class="login-wrap"><div class="login-card"><p class="notice notice--error">${esc(friendlyError(e).message)}</p><button class="btn btn-primary" data-retry>Retry</button></div></div>`;
+    root.innerHTML = `<main class="login-wrap"><div class="login-card"><p class="notice notice--error">${esc(friendlyError(e).message)}</p><button class="btn btn-primary" data-retry>Retry</button></div></main>`;
     root.querySelector('[data-retry]').addEventListener('click', () => location.reload());
   }
 }
@@ -57,7 +57,7 @@ async function boot() {
 function renderLogin(error = '') {
   const demo = !isSupabaseConfigured;
   root.innerHTML = `
-    <div class="login-wrap">
+    <main class="login-wrap">
       <form class="login-card" data-login novalidate>
         <span class="brand-name">VICTORIEN</span>
         <div><h1>Admin sign in</h1><p class="product-note">Manage products, categories and settings.</p></div>
@@ -69,7 +69,7 @@ function renderLogin(error = '') {
         <button class="btn btn-primary btn-block" type="submit">${demo ? 'Enter demo mode' : 'Sign in'}</button>
         <a class="link-arrow" href="/">← Back to the website</a>
       </form>
-    </div>`;
+    </main>`;
   root.querySelector('[data-login]').addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = e.target.querySelector('button[type="submit"]');
@@ -88,12 +88,12 @@ function renderLogin(error = '') {
 
 function renderDenied(email) {
   root.innerHTML = `
-    <div class="login-wrap"><div class="login-card">
+    <main class="login-wrap"><div class="login-card">
       <span class="brand-name">VICTORIEN</span>
       <h1>Access denied</h1>
       <p class="notice notice--error">The account ${esc(email || '')} is not an administrator. Ask the site owner to grant you access.</p>
       <button class="btn btn-primary" data-signout>Sign out</button>
-    </div></div>`;
+    </div></main>`;
   root.querySelector('[data-signout]').addEventListener('click', signOut);
 }
 
@@ -116,7 +116,7 @@ function renderShell() {
   const demo = ctx.api.mode === 'demo';
   root.innerHTML = `
     <div class="admin-shell">
-      <aside class="admin-sidebar">
+      <aside class="admin-sidebar" aria-label="Admin sidebar">
         <a class="brand" href="#/dashboard"><span class="brand-name">VICTORIEN</span><span class="brand-tag">Administration</span></a>
         <nav aria-label="Admin">${links}</nav>
         <div class="side-foot">
