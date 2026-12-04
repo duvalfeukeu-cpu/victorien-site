@@ -21,6 +21,10 @@ export function friendlyError(err) {
   if (code === '42501' || /row-level security|permission denied/i.test(msg)) {
     return new StoreError('You do not have permission to do this. Please sign in again with an administrator account.', 'forbidden');
   }
+  if (code === 'PGRST116') {
+    // An update/delete filtered out by Row Level Security affects 0 rows.
+    return new StoreError('This change was not saved: you may not have permission, or the item no longer exists.', 'forbidden');
+  }
   if (/invalid login credentials/i.test(msg)) {
     return new StoreError('Incorrect email or password.', 'auth');
   }

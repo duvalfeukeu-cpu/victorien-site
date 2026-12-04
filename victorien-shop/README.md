@@ -1,0 +1,142 @@
+# VICTORIEN — site web
+
+Site public **en anglais** réunissant deux univers, **Lifestyle & Shop** et **Agriculture**, avec un catalogue dynamique, un espace administrateur sécurisé (`/admin`) et des commandes par **WhatsApp** (pas de paiement en ligne).
+
+> *Crafted with care. Grown with purpose.*
+
+---
+
+## 1. Stack
+
+| Élément | Choix |
+|---|---|
+| Frontend | HTML multi-pages + JavaScript (modules ES), build **Vite** |
+| Données, auth, images | **Supabase** : PostgreSQL, Auth, Storage, Row Level Security |
+| Hébergement | **Netlify** : redirections, en-têtes de sécurité, Edge Function SEO |
+| Commandes | Liens `wa.me` préremplis (nom du produit + prix s'il existe) |
+
+Chaque page publique est un vrai fichier HTML, ce qui est meilleur pour le SEO et léger sur mobile. Le JavaScript charge ensuite les produits.
+
+### Mode démo / mode live
+- **Tant que Supabase n'est pas configuré** (pas de variables `VITE_SUPABASE_*`), le site affiche le catalogue de départ (`public/data/seed.json`). L'admin fonctionne alors en **mode démo** : les modifications restent **dans le navigateur uniquement** et ne sont pas visibles des visiteurs.
+- **Dès que les variables Supabase sont définies**, tout passe par la base de données : connexion réelle, écritures autorisées par la RLS, images envoyées dans Supabase Storage.
+
+---
+
+## 2. Arborescence
+
+```
+victorien-shop/
+├── index.html, lifestyle/, agriculture/, catalog/, about/, contact/, 404.html   pages publiques
+├── category/index.html     modèle des pages /lifestyle/<slug> et /agriculture/<slug>
+├── product/index.html      modèle des pages /product/<slug>
+├── admin/index.html        espace administrateur (/admin)
+├── src/
+│   ├── styles/             design system (tokens, base, composants, pages, admin)
+│   ├── partials/           en-tête, pied de page, <head> communs (inclus au build)
+│   ├── lib/                config, utilitaires, WhatsApp, couche de données (store/)
+│   ├── components/         carte produit, catalogue filtrable, tuiles catégories
+│   ├── pages/              script de chaque page publique
+│   └── admin/              routeur et vues de l'admin
+├── public/
+│   ├── assets/images/      photos optimisées, rangées par univers et catégorie
+│   └── data/seed.json      catalogue de départ (source unique pour le seed SQL)
+├── assets-src/             photos originales (non publiées), pour refaire les recadrages
+├── supabase/               schema.sql, seed.sql, make-owner.sql, tests RLS
+├── netlify/edge-functions/seo.js
+├── scripts/                images, SEO (sitemap/robots), seed SQL, tests RLS
+└── tests/                  tests end-to-end Playwright et test de l'Edge Function
+```
+
+---
+
+## 3. Développement local
+
+```bash
+cd victorien-shop
+npm install
+npm run dev          # http://localhost:5173
+npm run build        # génère sitemap.xml + robots.txt puis dist/
+npm run preview      # http://localhost:4173 (version de production)
+```
+
+Copier `.env.example` en `.env` pour se connecter à Supabase en local.
+
+---
+
+## 4. Mise en service de Supabase (une seule fois)
+
+1. Créer un projet sur [supabase.com](https://supabase.com).
+2. **SQL Editor** : exécuter `supabase/schema.sql`, puis `supabase/seed.sql`. Les deux scripts peuvent être relancés sans risque.
+3. **Authentication › Users › Add user** : créer le compte de Victorien (e-mail + mot de passe fort).
+   Dans **Authentication › Sign In / Providers**, désactiver *Allow new users to sign up* : seuls les comptes créés à la main peuvent exister.
+4. **SQL Editor** : ouvrir `supabase/make-owner.sql`, remplacer l'e-mail, puis exécuter.
+   Rôles : `owner` gère tout ; `editor` gère seulement les produits.
+5. **Project Settings › API** : copier l'URL du projet et la clé `anon public`.
+6. **Netlify › Site configuration › Environment variables** : ajouter
+   `VITE_SUPABASE_URL` et `VITE_SUPABASE_ANON_KEY`, puis relancer un déploiement.
+7. Se connecter sur `/admin`, puis renseigner **Settings** (numéro WhatsApp, e-mail, ville, réseaux sociaux).
+
+**Sécurité**
+- La clé `anon` est publique par conception. Toutes les écritures sont contrôlées dans la base par la RLS (`schema.sql`).
+- **Ne jamais** mettre la clé `service_role` dans Netlify, dans `.env` ou dans le code.
+- Les visiteurs ne lisent que les produits `published`. Un utilisateur connecté mais absent de `admin_users` n'a aucun droit d'écriture.
+- Une catégorie qui contient des produits ne peut pas être supprimée (contrainte en base).
+
+---
+
+## 5. Déploiement Netlify
+
+Le site est relié au dépôt GitHub.
+- `netlify.toml` à la racine du dépôt désigne `victorien-shop` comme **base directory**.
+- `victorien-shop/netlify.toml` définit le build (`npm run build` → `dist`), les URLs propres, les en-têtes de sécurité (CSP, HSTS…) et le cache.
+- L'Edge Function `netlify/edge-functions/seo.js` remplit le titre, la description et l'image des pages produit et catégorie pour Google et les aperçus WhatsApp, et répond 404 pour un produit inexistant.
+
+Si Netlify affiche encore l'ancien site : dans **Site configuration › Build & deploy**, vérifier que *Base directory* = `victorien-shop` (ou vide), *Build command* = `npm run build` et *Publish directory* = `dist`. Le fichier `netlify.toml` a priorité sur ces réglages.
+
+Le `sitemap.xml` est régénéré à chaque déploiement. Après avoir ajouté beaucoup de produits, relancer un déploiement (ou créer un *build hook*).
+
+### Google Search Console
+1. Ajouter la propriété avec l'URL du site, puis vérifier le domaine (enregistrement DNS ou balise HTML).
+2. Soumettre `https://<domaine>/sitemap.xml`.
+Le référencement prépare l'indexation mais ne garantit ni délai ni position.
+
+---
+
+## 6. Images
+
+- Les photos fournies ont été recadrées (filigranes Xender et bandes noires de captures d'écran) **sans aucun filtre de couleur**, puis exportées en WebP 480/960 px et en JPEG pour les aperçus de partage : `python3 scripts/process_images.py`.
+- Les images ajoutées dans l'admin sont redimensionnées (1600 px max, WebP) **dans le navigateur** avant l'envoi.
+
+| Photo | Rangement |
+|---|---|
+| Récolte de gombo | Agriculture › Fresh Produce |
+| Panier de tomates | Agriculture › Fresh Produce |
+| Champ de tomates (rangs, tuteurage) | Agriculture › Farm Production |
+| Bougie bulle rose | Lifestyle › Scented Candles |
+| Carnets, porte-clés, cadre cœur, horloge, plaque de diplôme | Lifestyle › Resin Creations |
+| Vases bois/blanc, vases anneaux | Lifestyle › Home Decor |
+
+---
+
+## 7. Tests
+
+```bash
+npm run build && npm run preview &        # serveur sur :4173
+npm run test:e2e                          # Playwright : 4 appareils, menu, catalogue, admin, WhatsApp
+node tests/edge-seo.test.mjs              # Edge Function SEO
+PGHOST=… PGPORT=… PGUSER=postgres scripts/test-rls.sh   # 42 tests RLS sur PostgreSQL local
+```
+
+---
+
+## 8. Informations à obtenir de Victorien avant la mise en production
+
+Rien n'a été inventé. Ces éléments sont vides ou provisoires et se modifient dans l'admin :
+- numéro **WhatsApp**, e-mail, téléphone, ville et zones desservies, réseaux sociaux ;
+- **prix** ou règle d'affichage (sans prix, le site affiche *Contact for Price*) ;
+- disponibilité réelle de chaque produit (valeurs de départ : *Available* ou *Made to order* pour les créations personnalisées) ;
+- photos des **babouches, bijoux et accessoires** (catégorie *Fashion & Accessories* vide pour l'instant) ;
+- description des **services agricoles** réellement proposés (catégorie vide, avec un bouton *Ask for Information*) ;
+- logo et nom commercial définitif (le nom « VICTORIEN » se change dans *Settings*) ;
+- confirmation pour la photo du cadre cœur, qui porte le filigrane **« KIM DECO »** et montre une cliente, et pour la plaque de diplôme, qui porte un nom réel.

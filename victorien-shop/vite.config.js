@@ -69,6 +69,8 @@ export default defineConfig(({ mode }) => {
     build: {
       outDir: 'dist',
       emptyOutDir: true,
+      // Hashed JS/CSS go to /_app/ (cached forever); photos stay in /assets/images/.
+      assetsDir: '_app',
       rollupOptions: {
         input: Object.fromEntries(Object.entries(pages).map(([k, v]) => [k, resolve(root, v)])),
       },

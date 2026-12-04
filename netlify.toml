@@ -1,0 +1,4 @@
+# The site lives in victorien-shop/. Netlify then reads victorien-shop/netlify.toml
+# (build command, publish folder, clean URLs, security headers, edge function).
+[build]
+  base = "victorien-shop"

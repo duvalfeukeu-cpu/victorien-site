@@ -15,7 +15,8 @@
 .notice--error { background: #FCE9E7; color: var(--danger); border-color: #F2C3BE; }
 
 /* ---------- Shell ---------- */
-.admin-shell { min-height: 100vh; display: grid; grid-template-columns: 1fr; }
+.admin-shell { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr); }
+.admin-shell > div { min-width: 0; }
 .admin-sidebar { display: none; }
 .admin-topbar {
   position: sticky; top: 0; z-index: 50;
@@ -40,7 +41,7 @@
 .admin-tabs a svg { width: 22px; height: 22px; }
 .admin-tabs a[aria-current="page"] { color: var(--forest); }
 @media (min-width: 1000px) {
-  .admin-shell { grid-template-columns: 240px 1fr; }
+  .admin-shell { grid-template-columns: 240px minmax(0, 1fr); }
   .admin-sidebar { display: flex; flex-direction: column; gap: var(--sp-2); background: var(--paper); border-right: 1px solid var(--line); padding: var(--sp-5) var(--sp-4); position: sticky; top: 0; height: 100vh; }
   .admin-sidebar .brand { margin-bottom: var(--sp-5); }
   .admin-sidebar nav { display: grid; gap: 4px; }
@@ -126,6 +127,7 @@
   border: 2px dashed var(--line-strong); border-radius: var(--radius);
   padding: var(--sp-5); background: #fff; cursor: pointer; color: var(--muted);
 }
+.dropzone svg { width: 32px; height: 32px; color: var(--forest); }
 .dropzone.is-over { border-color: var(--forest); background: var(--sage-soft); }
 .dropzone strong { color: var(--forest); }
 .image-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: var(--sp-3); margin-top: var(--sp-3); }
@@ -158,3 +160,4 @@
 .admin-dialog p { color: var(--muted); }
 .dialog-actions { display: flex; justify-content: flex-end; gap: var(--sp-2); margin-top: var(--sp-5); }
 .toolbar-row--end { justify-content: flex-end; }
+.btn.is-muted { opacity: 0.5; }

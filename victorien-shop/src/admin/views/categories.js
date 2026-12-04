@@ -23,7 +23,7 @@ export async function renderCategories(view, ctx) {
             </div>
             <div class="item-actions">
               <button class="btn btn-outline btn-sm" data-act="edit">Edit</button>
-              <button class="btn btn-sm btn-text-danger" data-act="delete" ${counts[c.id] ? `aria-disabled="true" title="Move or delete its ${counts[c.id]} product(s) first"` : ''}>Delete</button>
+              <button class="btn btn-sm btn-text-danger ${counts[c.id] ? 'is-muted' : ''}" data-act="delete" ${counts[c.id] ? `title="Move or delete its ${counts[c.id]} product(s) first"` : ''}>Delete</button>
             </div>
           </article>`).join('') || '<p class="hint">No categories yet.</p>'}</div>
       </section>`;
