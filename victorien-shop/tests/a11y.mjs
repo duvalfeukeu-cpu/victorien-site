@@ -11,7 +11,7 @@ const axeSource = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const BASE = process.env.BASE_URL || 'http://localhost:4173';
 
 const PAGES = ['/', '/lifestyle/', '/agriculture/', '/catalog/', '/about/', '/contact/', '/privacy/',
-  '/lifestyle/resin-creations', '/lifestyle/fashion-accessories', '/product/personalized-resin-notebook-set', '/404.html'];
+  '/lifestyle/creations-en-resine', '/lifestyle/mode-accessoires', '/product/carnet-personnalise-en-resine', '/404.html'];
 
 const browser = await chromium.launch();
 let failures = 0;
@@ -41,7 +41,7 @@ for (const [name, device] of [['mobile', devices['iPhone 13']], ['desktop', { vi
   await audit(page, `${name} /admin login`);
   await page.click('button[type="submit"]');
   await page.waitForSelector('.stats');
-  for (const view of ['#/dashboard', '#/products', '#/products/new', '#/categories', '#/settings']) {
+  for (const view of ['#/dashboard', '#/products', '#/products/new', '#/categories', '#/team', '#/settings']) {
     await page.goto(`${BASE}/admin/${view}`, { waitUntil: 'networkidle' });
     await audit(page, `${name} /admin/${view}`);
   }

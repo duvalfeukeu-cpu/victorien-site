@@ -20,7 +20,7 @@ function once(key, fn) {
 }
 
 export const DEFAULT_SETTINGS = {
-  business_name: 'VICTORIEN',
+  business_name: 'CV-EMVORA',
   whatsapp_number: '',
   email: '',
   phone: '',

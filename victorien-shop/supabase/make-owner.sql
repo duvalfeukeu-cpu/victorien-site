@@ -1,10 +1,14 @@
--- Give administrator rights to an account created in Supabase › Authentication › Users.
--- 1. Replace the email below with the administrator's email.
--- 2. Run this in Supabase › SQL Editor.
--- Role 'owner' manages everything; role 'editor' manages products only.
-insert into public.admin_users (user_id, role)
-select id, 'owner' from auth.users where email = 'REPLACE_WITH_ADMIN_EMAIL'
-on conflict (user_id) do update set role = excluded.role;
+-- Make the first administrator (owner) of the site. Run once.
+-- 1. Replace the email below with the owner's email.
+-- 2. Run this in Supabase > SQL Editor.
+-- 3. The owner then creates their account on /admin/ ("Créer mon compte")
+--    and confirms the email Supabase sends them.
+-- Other administrators are then added from the admin itself (page Équipe).
+-- Role 'owner' manages everything (catalogue, settings, team);
+-- role 'editor' manages products only.
+insert into public.admin_users (email, role)
+values (lower('REPLACE_WITH_ADMIN_EMAIL'), 'owner')
+on conflict (email) do update set role = excluded.role;
 
 -- Check:
--- select u.email, a.role from public.admin_users a join auth.users u on u.id = a.user_id;
+-- select email, role, invited_by from public.admin_users;

@@ -11,7 +11,7 @@ candlesEl.innerHTML = skeletonCards(2);
 const settings = await initApp();
 
 const tasks = [
-  getProducts({ branch: 'lifestyle', category: 'scented-candles' }).then((candles) => {
+  getProducts({ branch: 'lifestyle', category: 'bougies-parfumees' }).then((candles) => {
     if (candles.length) renderGrid(candlesEl, candles.slice(0, 2), settings, { sizes: '(min-width: 900px) 20vw, 50vw' });
     else candlesEl.remove();
   }),

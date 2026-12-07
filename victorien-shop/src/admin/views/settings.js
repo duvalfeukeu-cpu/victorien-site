@@ -4,16 +4,16 @@ import { normalizeNumber } from '../../lib/whatsapp.js';
 import { confirmDialog } from '../ui.js';
 
 const FIELDS = [
-  { name: 'business_name', label: 'Business Name', required: true, hint: 'Shown in the header, footer and WhatsApp messages.' },
-  { name: 'whatsapp_number', label: 'WhatsApp Number', type: 'tel', hint: 'International format with country code, e.g. +237 6XX XXX XXX. Used by every “Order on WhatsApp” button.' },
-  { name: 'email', label: 'Email', type: 'email' },
-  { name: 'phone', label: 'Public Phone', type: 'tel' },
-  { name: 'location', label: 'Location', hint: 'City or area shown on the contact page.' },
-  { name: 'currency', label: 'Default Currency', type: 'select', options: ['XAF', 'XOF', 'NGN', 'GHS', 'EUR', 'USD', 'GBP'], hint: 'Used for new products.' },
-  { name: 'facebook_url', label: 'Facebook link', type: 'url' },
-  { name: 'instagram_url', label: 'Instagram link', type: 'url' },
-  { name: 'tiktok_url', label: 'TikTok link', type: 'url' },
-  { name: 'contact_note', label: 'Public Contact Information', type: 'textarea', hint: 'Optional: opening hours, delivery areas, how to reach you…' },
+  { name: 'business_name', label: 'Nom de l’entreprise', required: true, hint: 'Affiché dans les messages WhatsApp et les informations du site.' },
+  { name: 'whatsapp_number', label: 'Numéro WhatsApp', type: 'tel', hint: 'Format international avec l’indicatif, ex. +237 6XX XXX XXX. Utilisé par tous les boutons « Commander sur WhatsApp ».' },
+  { name: 'email', label: 'E-mail', type: 'email' },
+  { name: 'phone', label: 'Téléphone public', type: 'tel' },
+  { name: 'location', label: 'Ville ou zone', hint: 'Affichée sur la page contact.' },
+  { name: 'currency', label: 'Devise par défaut', type: 'select', options: ['XAF', 'XOF', 'NGN', 'GHS', 'EUR', 'USD', 'GBP'], hint: 'Utilisée pour les nouveaux produits.' },
+  { name: 'facebook_url', label: 'Lien Facebook', type: 'url' },
+  { name: 'instagram_url', label: 'Lien Instagram', type: 'url' },
+  { name: 'tiktok_url', label: 'Lien TikTok', type: 'url' },
+  { name: 'contact_note', label: 'Informations de contact publiques', type: 'textarea', hint: 'Facultatif : horaires, zones de livraison, comment vous joindre…' },
 ];
 
 function bindDemoData(view, ctx) {
@@ -23,12 +23,12 @@ function bindDemoData(view, ctx) {
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `victorien-catalogue-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `cv-emvora-catalogue-${new Date().toISOString().slice(0, 10)}.json`;
       document.body.append(a);
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-      toast('Export downloaded.');
+      toast('Export téléchargé.');
     } catch (err) {
       toast(friendlyError(err).message);
     }
@@ -37,25 +37,25 @@ function bindDemoData(view, ctx) {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
-    const ok = await confirmDialog({ title: 'Import this file?', text: 'It replaces the products, categories and settings currently saved in this browser.', okLabel: 'Import' });
+    const ok = await confirmDialog({ title: 'Importer ce fichier ?', text: 'Il remplace les produits, catégories et réglages enregistrés dans ce navigateur.', okLabel: 'Importer' });
     if (!ok) return;
     try {
       let data;
-      try { data = JSON.parse(await file.text()); } catch { throw new Error('This file cannot be imported: it is not a valid export.'); }
+      try { data = JSON.parse(await file.text()); } catch { throw new Error('Ce fichier ne peut pas être importé : ce n’est pas un export valide.'); }
       await ctx.api.importData(data);
       await ctx.reload();
-      toast('Import complete.');
+      toast('Import terminé.');
       location.hash = '#/dashboard';
     } catch (err) {
       toast(friendlyError(err).message);
     }
   });
   view.querySelector('[data-reset]').addEventListener('click', async () => {
-    const ok = await confirmDialog({ title: 'Restore the starter catalogue?', text: 'All changes saved in this browser will be lost. Export them first if you want to keep them.', okLabel: 'Restore' });
+    const ok = await confirmDialog({ title: 'Revenir au catalogue de départ ?', text: 'Toutes les modifications enregistrées dans ce navigateur seront perdues. Exportez-les d’abord si vous voulez les garder.', okLabel: 'Restaurer' });
     if (!ok) return;
     await ctx.api.resetDemo();
     await ctx.reload();
-    toast('Starter catalogue restored.');
+    toast('Catalogue de départ restauré.');
     location.hash = '#/dashboard';
   });
 }
@@ -72,22 +72,22 @@ export async function renderSettings(view, ctx, anchor) {
   };
 
   view.innerHTML = `
-    <div class="admin-head"><div><h1>Settings</h1><p>Public business and contact information.</p></div></div>
+    <div class="admin-head"><div><h1>Réglages</h1><p>Informations publiques de l’entreprise et coordonnées.</p></div></div>
     <form class="panel form-grid form-grid--2" data-settings novalidate>
       ${FIELDS.map(field).join('')}
       <div class="span-2 toolbar-row toolbar-row--end">
-        <a class="btn btn-outline btn-sm" data-test-wa target="_blank" rel="noopener">Test WhatsApp link ↗</a>
-        <button class="btn btn-primary btn-sm" type="submit">Save Settings</button>
+        <a class="btn btn-outline btn-sm" data-test-wa target="_blank" rel="noopener">Tester le lien WhatsApp ↗</a>
+        <button class="btn btn-primary btn-sm" type="submit">Enregistrer les réglages</button>
       </div>
     </form>
     ${ctx.api.mode === 'demo' ? `
     <section class="panel" id="demo-data" aria-labelledby="demo-data-title">
-      <h2 id="demo-data-title">Demo data</h2>
-      <p class="product-note">Supabase is not connected yet, so everything you change here stays in this browser. Export your changes (products, photos, categories and settings) to a file, and send it to your developer to publish it on the website. You can also import that file in another browser to continue working.</p>
+      <h2 id="demo-data-title">Données du mode démo</h2>
+      <p class="product-note">Supabase n’est pas encore connecté : tout ce que vous modifiez ici reste dans ce navigateur. Exportez vos modifications (produits, photos, catégories et réglages) dans un fichier et envoyez-le à votre développeur pour les publier sur le site. Vous pouvez aussi importer ce fichier dans un autre navigateur pour continuer à travailler.</p>
       <div class="toolbar-row mt-2">
-        <button class="btn btn-primary btn-sm" type="button" data-export>Export my changes</button>
-        <label class="btn btn-outline btn-sm">Import a file<input class="visually-hidden" type="file" accept="application/json,.json" data-import /></label>
-        <button class="btn btn-text-danger btn-sm" type="button" data-reset>Restore the starter catalogue</button>
+        <button class="btn btn-primary btn-sm" type="button" data-export>Exporter mes modifications</button>
+        <label class="btn btn-outline btn-sm">Importer un fichier<input class="visually-hidden" type="file" accept="application/json,.json" data-import /></label>
+        <button class="btn btn-text-danger btn-sm" type="button" data-reset>Revenir au catalogue de départ</button>
       </div>
     </section>` : ''}`;
 
@@ -107,19 +107,19 @@ export async function renderSettings(view, ctx, anchor) {
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const data = Object.fromEntries(FIELDS.map((f) => [f.name, String(form[f.name].value || '').trim()]));
-    if (!data.business_name) { toast('Business Name is required.'); form.business_name.focus(); return; }
+    if (!data.business_name) { toast('Le nom de l’entreprise est obligatoire.'); form.business_name.focus(); return; }
     const wa = normalizeNumber(data.whatsapp_number);
-    if (data.whatsapp_number && (wa.length < 8 || wa.length > 15)) { toast('The WhatsApp number looks incorrect. Include the country code.'); form.whatsapp_number.focus(); return; }
+    if (data.whatsapp_number && (wa.length < 8 || wa.length > 15)) { toast('Le numéro WhatsApp semble incorrect. Ajoutez l’indicatif du pays.'); form.whatsapp_number.focus(); return; }
     for (const k of ['facebook_url', 'instagram_url', 'tiktok_url']) {
-      if (data[k] && !safeUrl(data[k]).startsWith('https://')) { toast('Social media links must start with https://'); form[k].focus(); return; }
+      if (data[k] && !safeUrl(data[k]).startsWith('https://')) { toast('Les liens des réseaux sociaux doivent commencer par https://'); form[k].focus(); return; }
     }
-    if (data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) { toast('Please enter a valid email address.'); form.email.focus(); return; }
+    if (data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) { toast('Saisissez une adresse e-mail valide.'); form.email.focus(); return; }
     const btn = form.querySelector('[type="submit"]');
     btn.disabled = true;
     try {
       await ctx.api.saveSettings(data);
       await ctx.reload();
-      toast('Settings saved.');
+      toast('Réglages enregistrés.');
     } catch (err) {
       toast(friendlyError(err).message);
     } finally {

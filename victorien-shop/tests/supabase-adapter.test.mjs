@@ -21,6 +21,8 @@ globalThis.fetch = async (input, init = {}) => {
   return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', ...h } });
 };
 
+globalThis.location = { origin: 'https://site.test', hash: '', pathname: '/admin/', search: '' };
+
 const vite = await createServer({ root: new URL('..', import.meta.url).pathname, logLevel: 'error', server: { middlewareMode: true }, appType: 'custom' });
 const { createSupabaseBackend } = await vite.ssrLoadModule('/src/lib/store/supabase.js');
 const api = createSupabaseBackend();
@@ -41,10 +43,10 @@ await api.fetchProducts({ includeDrafts: true });
 assert.equal(last().url.searchParams.get('status'), null);
 ok('admin product list: no status filter (RLS decides what is visible)');
 
-reply = () => ({ body: { id: 1, business_name: 'VICTORIEN' } });
+reply = () => ({ body: { id: 1, business_name: 'CV-EMVORA' } });
 const s = await api.fetchSettings();
 assert.equal(last().url.searchParams.get('id'), 'eq.1');
-assert.equal(s.business_name, 'VICTORIEN');
+assert.equal(s.business_name, 'CV-EMVORA');
 ok('settings: single row id=1');
 
 // Product update: only whitelisted columns are sent, slug normalised
@@ -68,17 +70,17 @@ ok('product create: POST');
 
 // Errors are translated for the admin
 reply = () => ({ status: 409, body: { code: '23505', message: 'duplicate key value violates unique constraint "products_slug_key"' } });
-await assert.rejects(api.saveProduct({ name: 'Dup', branch: 'lifestyle', category_id: 'c1' }), /slug is already used/);
+await assert.rejects(api.saveProduct({ name: 'Dup', branch: 'lifestyle', category_id: 'c1' }), /slug est déjà utilisé/);
 reply = () => ({ status: 403, body: { code: '42501', message: 'new row violates row-level security policy' } });
-await assert.rejects(api.saveProduct({ name: 'X', branch: 'lifestyle', category_id: 'c1' }), /permission/);
+await assert.rejects(api.saveProduct({ name: 'X', branch: 'lifestyle', category_id: 'c1' }), /droits/);
 reply = () => ({ status: 406, body: { code: 'PGRST116', message: 'JSON object requested, multiple (or no) rows returned' } });
-await assert.rejects(api.saveSettings({ business_name: 'X' }), /not saved/);
+await assert.rejects(api.saveSettings({ business_name: 'X' }), /non enregistrée/);
 ok('errors: duplicate slug, RLS refusal and blocked update give clear messages');
 
 // Safe category deletion: refused client-side when products remain (the DB also refuses)
 const before = calls.length;
 reply = (c) => (c.method === 'HEAD' ? { headers: { 'content-range': '0-2/3' }, body: null } : { body: [] });
-await assert.rejects(api.deleteCategory('c2'), /still contains 3 product/);
+await assert.rejects(api.deleteCategory('c2'), /contient encore 3 produit/);
 assert.ok(!calls.slice(before).some((c) => c.method === 'DELETE'), 'no DELETE sent');
 ok('category deletion refused while it still has products');
 
@@ -94,6 +96,46 @@ assert.equal(removed.length, 1);
 assert.match(removed[0].url.pathname, /\/storage\/v1\/object\/product-images$/);
 assert.deepEqual(removed[0].body, { prefixes: ['products/2026/a b.webp'] });
 ok('image clean-up: only files of the product-images bucket are deleted');
+
+// Team management (owners only; the database enforces it)
+reply = () => ({ status: 201, body: null });
+await api.addAdmin('  Soeur@Example.COM ', 'owner');
+assert.equal(last().method, 'POST');
+assert.equal(last().url.pathname, '/rest/v1/admin_users');
+assert.deepEqual(last().body, { email: 'soeur@example.com', role: 'owner' });
+await assert.rejects(api.addAdmin('pas-un-email', 'editor'), /invalide/);
+await assert.rejects(api.addAdmin('a@b.co', 'admin'), /Rôle inconnu/);
+reply = () => ({ status: 409, body: { code: '23505', message: 'duplicate key value violates unique constraint "admin_users_pkey"' } });
+await assert.rejects(api.addAdmin('soeur@example.com', 'owner'), /déjà/);
+reply = () => ({ body: [{ email: 'a@b.co', role: 'owner', status: 'active', is_you: true }] });
+const team = await api.listTeam();
+assert.equal(last().url.pathname, '/rest/v1/rpc/admin_team');
+assert.equal(team.length, 1);
+reply = () => ({ body: { email: 'soeur@example.com' } });
+await api.updateAdminRole('soeur@example.com', 'editor');
+assert.equal(last().method, 'PATCH');
+assert.equal(last().url.searchParams.get('email'), 'eq.soeur@example.com');
+assert.deepEqual(last().body, { role: 'editor' });
+reply = () => ({ status: 400, body: { code: 'P0001', message: 'At least one owner is required.', hint: 'last_owner' } });
+await assert.rejects(api.removeAdmin('a@b.co'), /au moins un propriétaire/);
+assert.equal(last().method, 'DELETE');
+ok('team: invite (email normalised), role change, remove; duplicates, bad input and last owner refused');
+
+// Account creation and password reset
+reply = () => ({ body: { id: 'u1', email: 'soeur@example.com', identities: [{}] } });
+const signup = await api.signUp(' Soeur@Example.com ', 'motdepasse123');
+assert.equal(last().url.pathname, '/auth/v1/signup');
+assert.equal(last().body.email, 'soeur@example.com');
+assert.equal(last().url.searchParams.get('redirect_to'), 'https://site.test/admin/');
+assert.equal(signup.needsConfirmation, true);
+reply = () => ({ status: 500, body: { code: 'unexpected_failure', message: 'Database error saving new user' } });
+await assert.rejects(api.signUp('inconnu@example.com', 'motdepasse123'), /pas été invitée/);
+reply = () => ({ body: {} });
+await api.resetPassword('Soeur@Example.com');
+assert.equal(last().url.pathname, '/auth/v1/recover');
+assert.equal(last().body.email, 'soeur@example.com');
+assert.equal(last().url.searchParams.get('redirect_to'), 'https://site.test/admin/');
+ok('sign-up (invited only, confirmation link back to /admin/) and password reset');
 
 await vite.close();
 console.log(`\n${passed} Supabase adapter checks passed.`);

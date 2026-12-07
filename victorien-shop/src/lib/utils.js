@@ -24,7 +24,7 @@ export function slugify(text) {
     .normalize('NFKD')
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase()
-    .replace(/&/g, ' and ')
+    .replace(/&/g, ' ')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
     .slice(0, 80);
@@ -37,21 +37,21 @@ export function formatPrice(price, currency = 'XAF') {
   if (price === null || price === undefined || price === '' || Number.isNaN(Number(price))) return null;
   const cur = (currency || 'XAF').toUpperCase();
   try {
-    return new Intl.NumberFormat('en-US', {
+    return new Intl.NumberFormat('fr-FR', {
       style: 'currency',
       currency: cur,
       maximumFractionDigits: ZERO_DECIMAL.has(cur) ? 0 : 2,
     }).format(Number(price));
   } catch {
-    return `${Number(price).toLocaleString('en-US')} ${cur}`;
+    return `${Number(price).toLocaleString('fr-FR')} ${cur}`;
   }
 }
 
 export const AVAILABILITY = {
-  available: 'Available',
-  made_to_order: 'Made to order',
-  seasonal: 'Seasonal',
-  unavailable: 'Currently unavailable',
+  available: 'Disponible',
+  made_to_order: 'Sur commande',
+  seasonal: 'Selon la saison',
+  unavailable: 'Momentanément indisponible',
 };
 export const availabilityLabel = (a) => AVAILABILITY[a] || AVAILABILITY.available;
 

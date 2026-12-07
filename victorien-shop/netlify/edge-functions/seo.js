@@ -13,7 +13,7 @@
  * or /data/seed.json while Supabase is not configured.
  */
 
-const BRANCH_LABEL = { lifestyle: 'Lifestyle & Shop', agriculture: 'Agriculture' };
+const BRANCH_LABEL = { lifestyle: 'Christine Villa', agriculture: 'EMVORA Agrifoods' };
 const ZERO_DECIMAL = new Set(['XAF', 'XOF', 'NGN', 'GHS', 'KES', 'JPY']);
 
 const env = (name) => {
@@ -38,7 +38,7 @@ function formatPrice(price, currency) {
   if (price === null || price === undefined) return null;
   const cur = (currency || 'XAF').toUpperCase();
   try {
-    return new Intl.NumberFormat('en-US', { style: 'currency', currency: cur, maximumFractionDigits: ZERO_DECIMAL.has(cur) ? 0 : 2 }).format(price);
+    return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: cur, maximumFractionDigits: ZERO_DECIMAL.has(cur) ? 0 : 2 }).format(price);
   } catch { return `${price} ${cur}`; }
 }
 
@@ -94,7 +94,7 @@ export function buildProductSeo(p, origin) {
   const url = `${origin}/product/${encodeURIComponent(p.slug)}`;
   const image = absImage(p.main_image, origin);
   const price = formatPrice(p.price, p.currency);
-  const section = p.category?.name || BRANCH_LABEL[p.branch] || 'Shop';
+  const section = p.category?.name || BRANCH_LABEL[p.branch] || 'Boutique';
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Product',
@@ -102,7 +102,7 @@ export function buildProductSeo(p, origin) {
     description: p.description || undefined,
     image: [image, ...(p.images || []).map((i) => absImage(i, origin))],
     category: p.category?.name,
-    brand: { '@type': 'Brand', name: 'VICTORIEN' },
+    brand: { '@type': 'Brand', name: 'CV-EMVORA' },
     url,
   };
   if (price) {
@@ -115,8 +115,8 @@ export function buildProductSeo(p, origin) {
     };
   }
   return block({
-    title: `${p.name} | ${section} | VICTORIEN`,
-    description: clip(`${p.name}${price ? ` (${price})` : ''}. ${p.description || ''} Order on WhatsApp.`),
+    title: `${p.name} | ${section} | CV-EMVORA`,
+    description: clip(`${p.name}${price ? ` (${price})` : ''}. ${p.description || ''} Commande sur WhatsApp.`),
     url,
     image,
     type: 'product',
@@ -139,7 +139,7 @@ export function buildCategoryHero(c) {
   const media = heroImage(c.cover_image);
   return `<section class="category-hero branch-${c.branch}" data-hero data-prerendered>
       <div class="container">
-        <nav class="breadcrumbs" aria-label="Breadcrumb"><ol data-crumbs><li><a href="/">Home</a></li><li><a href="/${c.branch}/">${esc(label)}</a></li><li aria-current="page">${esc(c.name)}</li></ol></nav>
+        <nav class="breadcrumbs" aria-label="Fil d'Ariane"><ol data-crumbs><li><a href="/">Accueil</a></li><li><a href="/${c.branch}/">${esc(label)}</a></li><li aria-current="page">${esc(c.name)}</li></ol></nav>
         <div class="category-hero-inner${media ? '' : ' no-media'}" data-hero-inner>
           <div class="split-copy">
             <span class="eyebrow${c.branch === 'lifestyle' ? ' eyebrow--lifestyle' : ''}" data-branch-label>${esc(label)}</span>
@@ -154,15 +154,15 @@ export function buildCategoryHero(c) {
 export function buildCategorySeo(c, origin) {
   const url = `${origin}/${c.branch}/${encodeURIComponent(c.slug)}`;
   return block({
-    title: `${c.name} | ${BRANCH_LABEL[c.branch]} | VICTORIEN`,
-    description: clip(`${c.name} by VICTORIEN. ${c.description || ''} Order or ask for information on WhatsApp.`),
+    title: `${c.name} | ${BRANCH_LABEL[c.branch]} | CV-EMVORA`,
+    description: clip(`${c.name}, ${BRANCH_LABEL[c.branch]} (CV-EMVORA). ${c.description || ''} Commandez ou renseignez-vous sur WhatsApp.`),
     url,
     image: absImage(c.cover_image, origin),
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: `${origin}/` },
+        { '@type': 'ListItem', position: 1, name: 'Accueil', item: `${origin}/` },
         { '@type': 'ListItem', position: 2, name: BRANCH_LABEL[c.branch], item: `${origin}/${c.branch}/` },
         { '@type': 'ListItem', position: 3, name: c.name, item: url },
       ],
@@ -196,8 +196,8 @@ export default async function seo(request, context) {
   headers.delete('content-length');
   if (!item) {
     const seoBlock = block({
-      title: 'Not found | VICTORIEN',
-      description: 'This page does not exist or has been moved.',
+      title: 'Page introuvable | CV-EMVORA',
+      description: 'Cette page n\'existe pas ou a été déplacée.',
       url: url.href,
       image: absImage(null, url.origin),
       noindex: true,

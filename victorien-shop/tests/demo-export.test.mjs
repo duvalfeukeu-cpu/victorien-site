@@ -35,18 +35,18 @@ try {
   await page.fill('#s-whatsapp_number', '+237 600 000 001');
   await page.fill('#s-location', 'Test City');
   await page.click('[data-settings] button[type="submit"]');
-  await page.waitForFunction(() => document.querySelector('[data-toast]')?.textContent.includes('Settings saved'));
+  await page.waitForFunction(() => document.querySelector('[data-toast]')?.textContent.includes('Réglages enregistrés'));
 
   await page.goto(`${BASE}/admin/#/products/new`);
   await page.fill('#f-name', 'Leather Babouches Export Test');
-  await page.selectOption('#f-category', { label: 'Fashion & Accessories' });
+  await page.selectOption('#f-category', { label: 'Mode & accessoires' });
   await page.fill('#f-price', '12000');
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
   const imgPath = join(work, 'photo.png');
   writeFileSync(imgPath, png);
   await page.setInputFiles('[data-file]', imgPath);
   await page.waitForSelector('.image-item.is-main img');
-  await page.check('input[name="status"][value="published"]', { force: true });
+  await page.check('input[name="status"][value="published"]');
   await page.click('[data-save]');
   await page.waitForURL(/#\/products\/[\w-]+$/);
 
@@ -54,11 +54,11 @@ try {
   await page.click('.demo-banner a');
   await page.waitForSelector('[data-export]');
   const [download] = await Promise.all([page.waitForEvent('download'), page.click('[data-export]')]);
-  assert.match(download.suggestedFilename(), /^victorien-catalogue-\d{4}-\d{2}-\d{2}\.json$/);
+  assert.match(download.suggestedFilename(), /^cv-emvora-catalogue-\d{4}-\d{2}-\d{2}\.json$/);
   const exportPath = join(work, download.suggestedFilename());
   await download.saveAs(exportPath);
   const exported = JSON.parse(readFileSync(exportPath, 'utf8'));
-  assert.equal(exported.format, 'victorien-catalogue');
+  assert.equal(exported.format, 'cv-emvora-catalogue');
   assert.equal(exported.settings.whatsapp_number, '+237 600 000 001');
   const prod = exported.products.find((p) => p.name === 'Leather Babouches Export Test');
   assert.ok(prod?.main_image?.startsWith('data:image/'), 'photo is inside the export');
@@ -83,7 +83,7 @@ try {
   // Refused: bad file
   const badPath = join(work, 'bad.json');
   writeFileSync(badPath, JSON.stringify({ ...exported, products: [{ ...prod, category_id: 'missing' }] }));
-  assert.throws(() => execFileSync(process.execPath, [join(projectRoot, 'scripts/import-demo-export.mjs'), badPath, '--root', fakeRoot], { stdio: 'pipe' }), /no valid category/);
+  assert.throws(() => execFileSync(process.execPath, [join(projectRoot, 'scripts/import-demo-export.mjs'), badPath, '--root', fakeRoot], { stdio: 'pipe' }), /pas de catégorie valide/);
   const evilPath = join(work, 'evil.json');
   writeFileSync(evilPath, JSON.stringify({ ...exported, products: [{ ...prod, main_image: 'javascript:alert(1)' }] }));
   assert.throws(() => execFileSync(process.execPath, [join(projectRoot, 'scripts/import-demo-export.mjs'), evilPath, '--root', fakeRoot], { stdio: 'pipe' }), /unsupported address/);

@@ -20,23 +20,23 @@ export async function mountCatalog(root, opts = {}) {
   const uid = Math.random().toString(36).slice(2, 7);
 
   root.innerHTML = `
-    <h2 class="visually-hidden">Products</h2>
+    <h2 class="visually-hidden">Produits</h2>
     <div class="catalog-toolbar">
       <div class="toolbar-row">
         <div class="search-field">
           ${icons.search}
-          <label class="visually-hidden" for="q-${uid}">Search products</label>
-          <input id="q-${uid}" type="search" placeholder="Search products…" value="${esc(state.search)}" autocomplete="off" enterkeyhint="search" />
+          <label class="visually-hidden" for="q-${uid}">Rechercher un produit</label>
+          <input id="q-${uid}" type="search" placeholder="Rechercher un produit…" value="${esc(state.search)}" autocomplete="off" enterkeyhint="search" />
         </div>
         ${opts.branchFilter ? `
-        <label class="visually-hidden" for="b-${uid}">Business branch</label>
+        <label class="visually-hidden" for="b-${uid}">Univers</label>
         <select class="select" id="b-${uid}" data-branch>
-          <option value="">All universes</option>
+          <option value="">Tous les univers</option>
           ${Object.entries(BRANCHES).map(([k, v]) => `<option value="${k}" ${state.branch === k ? 'selected' : ''}>${esc(v.label)}</option>`).join('')}
         </select>` : ''}
-        <label class="toggle"><input type="checkbox" data-available ${state.hideUnavailable ? 'checked' : ''} /> Available only</label>
+        <label class="toggle"><input type="checkbox" data-available ${state.hideUnavailable ? 'checked' : ''} /> Disponibles uniquement</label>
       </div>
-      ${opts.categoryFilter ? '<div class="chips" role="group" aria-label="Filter by category" data-chips></div>' : ''}
+      ${opts.categoryFilter ? '<div class="chips" role="group" aria-label="Filtrer par catégorie" data-chips></div>' : ''}
       <p class="result-count" aria-live="polite" data-count></p>
     </div>
     <div class="product-grid" data-grid aria-busy="true">${skeletonCards(4)}</div>`;
@@ -50,7 +50,7 @@ export async function mountCatalog(root, opts = {}) {
   try {
     [settings, categories] = await Promise.all([getSettings(), getCategories()]);
   } catch (e) {
-    grid.innerHTML = `<p class="error-state">We could not load the catalogue. Please refresh the page.</p>`;
+    grid.innerHTML = `<p class="error-state">Impossible de charger le catalogue. Actualisez la page.</p>`;
     console.error(e);
     return;
   }
@@ -59,7 +59,7 @@ export async function mountCatalog(root, opts = {}) {
     if (!chipsEl) return;
     const cats = categories.filter((c) => !state.branch || c.branch === state.branch);
     if (state.category && !cats.some((c) => c.slug === state.category)) state.category = '';
-    chipsEl.innerHTML = [`<button type="button" class="chip" data-cat="" aria-pressed="${!state.category}">All</button>`]
+    chipsEl.innerHTML = [`<button type="button" class="chip" data-cat="" aria-pressed="${!state.category}">Toutes</button>`]
       .concat(cats.map((c) => `<button type="button" class="chip" data-cat="${esc(c.slug)}" aria-pressed="${state.category === c.slug}">${esc(c.name)}</button>`))
       .join('');
   }
@@ -82,16 +82,16 @@ export async function mountCatalog(root, opts = {}) {
       search: state.search,
       hideUnavailable: state.hideUnavailable,
     });
-    countEl.textContent = `${products.length} ${products.length === 1 ? 'item' : 'items'}`;
+    countEl.textContent = `${products.length} ${products.length > 1 ? 'produits' : 'produit'}`;
     const wa = waUrl(settings, GENERAL_MESSAGES[state.branch || 'general'](settings));
     const filtered = state.search || state.hideUnavailable;
     renderGrid(grid, products, settings, {
       empty: emptyState(filtered
-        ? { title: 'No matching products', text: 'Try another search or clear the filters.' }
+        ? { title: 'Aucun produit ne correspond', text: 'Essayez une autre recherche ou retirez les filtres.' }
         : {
-          title: 'New pieces are coming soon',
-          text: 'This collection is being prepared. Ask us on WhatsApp what is currently available.',
-          action: wa ? `<a class="btn btn-primary" href="${esc(wa)}" target="_blank" rel="noopener">${icons.whatsapp}Ask on WhatsApp</a>` : '',
+          title: 'De nouvelles pièces arrivent bientôt',
+          text: 'Cette collection est en préparation. Demandez-nous sur WhatsApp ce qui est disponible en ce moment.',
+          action: wa ? `<a class="btn btn-primary" href="${esc(wa)}" target="_blank" rel="noopener">${icons.whatsapp}Demander sur WhatsApp</a>` : '',
         }),
     });
     syncUrl();

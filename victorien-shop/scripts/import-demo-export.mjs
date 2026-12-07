@@ -1,7 +1,7 @@
 /**
  * Publishes a catalogue exported from the admin in demo mode (Settings › Demo data › Export).
  *
- *   npm run import:export -- path/to/victorien-catalogue-YYYY-MM-DD.json
+ *   npm run import:export -- path/to/cv-emvora-catalogue-YYYY-MM-DD.json
  *
  * - checks the file (same rules as the admin import and the database constraints);
  * - saves photos added in the admin as real files in public/assets/images/uploads/;

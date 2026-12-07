@@ -41,13 +41,19 @@ end $$;
 grant execute on all functions in schema tst to anon, authenticated;
 
 -- Fixtures -------------------------------------------------------------
-insert into auth.users values
-  ('00000000-0000-0000-0000-00000000000a', 'owner@test.local'),
-  ('00000000-0000-0000-0000-00000000000b', 'editor@test.local'),
-  ('00000000-0000-0000-0000-00000000000c', 'stranger@test.local');
-insert into public.admin_users values
-  ('00000000-0000-0000-0000-00000000000a', 'owner', now()),
-  ('00000000-0000-0000-0000-00000000000b', 'editor', now());
+insert into public.admin_users (email, role) values
+  ('Owner@Test.local', 'owner'),
+  ('editor@test.local', 'editor');
+select tst.expect_value($$select count(*) from public.admin_users where email = 'owner@test.local'$$, 1, 'admin emails are stored in lower case');
+insert into auth.users (id, email, email_confirmed_at) values
+  ('00000000-0000-0000-0000-00000000000a', 'owner@test.local', now()),
+  ('00000000-0000-0000-0000-00000000000b', 'editor@test.local', now());
+-- Sign-up is closed to emails nobody invited.
+select tst.expect_error($$insert into auth.users (email) values ('stranger@test.local')$$, 'an email that was not invited cannot sign up', 'P0001');
+-- (the stranger fixture bypasses that check on purpose)
+alter table auth.users disable trigger only_invited_signups;
+insert into auth.users (id, email, email_confirmed_at) values ('00000000-0000-0000-0000-00000000000c', 'stranger@test.local', now());
+alter table auth.users enable trigger only_invited_signups;
 insert into public.products (name, slug, category_id, branch, status)
 values ('Secret draft', 'secret-draft', 'c0000000-0000-4000-8000-000000000001', 'lifestyle', 'draft');
 
@@ -56,14 +62,14 @@ set role anon;
 set request.jwt.claim.sub = '';
 select tst.expect_value($$select count(*) from public.products$$, 11, 'anon sees the 11 published products');
 select tst.expect_value($$select count(*) from public.products where status = 'draft'$$, 0, 'anon cannot see drafts');
-select tst.expect_value($$select count(*) from public.categories$$, 7, 'anon reads categories');
+select tst.expect_value($$select count(*) from public.categories$$, 9, 'anon reads categories');
 select tst.expect_value($$select count(*) from public.settings$$, 1, 'anon reads public settings');
 select tst.expect_error($$insert into public.products (name, slug, category_id, branch) values ('x','x','c0000000-0000-4000-8000-000000000001','lifestyle')$$, 'anon cannot insert products', '42501');
 select tst.expect_error($$update public.products set price = 1$$, 'anon cannot update products', '42501');
 select tst.expect_error($$delete from public.products$$, 'anon cannot delete products', '42501');
 select tst.expect_error($$update public.settings set whatsapp_number = '123'$$, 'anon cannot change settings', '42501');
 select tst.expect_error($$delete from public.categories$$, 'anon cannot delete categories', '42501');
-select tst.expect_error($$insert into public.admin_users values (gen_random_uuid(), 'owner', now())$$, 'anon cannot create admins', '42501');
+select tst.expect_error($$insert into public.admin_users (email, role) values ('anon@test.local', 'owner')$$, 'anon cannot create admins', '42501');
 select tst.expect_value($$select count(*) from storage.objects$$, 0, 'anon can read the storage bucket');
 select tst.expect_error($$insert into storage.objects (bucket_id, name) values ('product-images', 'hack.webp')$$, 'anon cannot upload images', '42501');
 reset role;
@@ -76,8 +82,9 @@ select tst.expect_error($$insert into public.products (name, slug, category_id, 
 select tst.expect_rows($$update public.products set price = 1$$, 0, 'non-admin updates no product');
 select tst.expect_rows($$delete from public.products$$, 0, 'non-admin deletes no product');
 select tst.expect_rows($$update public.settings set whatsapp_number = '123'$$, 0, 'non-admin cannot change settings');
-select tst.expect_error($$insert into public.admin_users values ('00000000-0000-0000-0000-00000000000c', 'owner', now())$$, 'non-admin cannot make themselves admin', '42501');
+select tst.expect_error($$insert into public.admin_users (email, role) values ('stranger@test.local', 'owner')$$, 'non-admin cannot make themselves admin', '42501');
 select tst.expect_value($$select count(*) from public.admin_users$$, 0, 'non-admin cannot list admins');
+select tst.expect_value($$select count(*) from public.admin_team()$$, 0, 'non-admin gets an empty team list');
 select tst.expect_error($$insert into storage.objects (bucket_id, name) values ('product-images', 'x.webp')$$, 'non-admin cannot upload images', '42501');
 reset role;
 
@@ -90,9 +97,12 @@ select tst.expect_rows($$update public.products set price = 5000, featured = tru
 select tst.expect_rows($$delete from public.products where slug = 'editor-item'$$, 1, 'editor deletes a product');
 select tst.expect_rows($$insert into storage.objects (bucket_id, name) values ('product-images', 'products/a.webp')$$, 1, 'editor uploads an image');
 select tst.expect_error($$insert into public.categories (name, slug, branch) values ('X','x','lifestyle')$$, 'editor cannot add categories', '42501');
-select tst.expect_rows($$delete from public.categories where slug = 'fashion-accessories'$$, 0, 'editor cannot delete categories');
+select tst.expect_rows($$delete from public.categories where slug = 'mode-accessoires'$$, 0, 'editor cannot delete categories');
 select tst.expect_rows($$update public.settings set whatsapp_number = '123'$$, 0, 'editor cannot change settings');
-select tst.expect_rows($$update public.admin_users set role = 'owner' where user_id = auth.uid()$$, 0, 'editor cannot promote themselves');
+select tst.expect_rows($$update public.admin_users set role = 'owner' where email = public.current_admin_email()$$, 0, 'editor cannot promote themselves');
+select tst.expect_value($$select count(*) from public.admin_users$$, 1, 'editor only sees their own admin row');
+select tst.expect_error($$insert into public.admin_users (email, role) values ('friend@test.local', 'editor')$$, 'editor cannot invite administrators', '42501');
+select tst.expect_value($$select count(*) from public.admin_team()$$, 0, 'editor cannot list the team');
 reset role;
 select tst.expect_value($$select count(*) from public.admin_users where role = 'owner'$$, 1, 'still exactly one owner');
 
@@ -101,17 +111,43 @@ set role authenticated;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
 select tst.expect_rows($$update public.settings set whatsapp_number = '+237 600 000 000', email = 'hello@example.com'$$, 1, 'owner updates settings');
 select tst.expect_rows($$insert into public.categories (name, slug, branch) values ('Babouches','babouches','lifestyle')$$, 1, 'owner adds a category');
-select tst.expect_rows($$update public.categories set description = 'Handmade babouches.' where slug = 'babouches'$$, 1, 'owner edits a category');
+select tst.expect_rows($$update public.categories set description = 'Babouches faites main.' where slug = 'babouches'$$, 1, 'owner edits a category');
 select tst.expect_rows($$delete from public.categories where slug = 'babouches'$$, 1, 'owner deletes an empty category');
-select tst.expect_error($$delete from public.categories where slug = 'resin-creations'$$, 'a category with products cannot be deleted', '23503');
+select tst.expect_error($$delete from public.categories where slug = 'creations-en-resine'$$, 'a category with products cannot be deleted', '23503');
 -- Data integrity
 select tst.expect_error($$insert into public.products (name, slug, category_id, branch) values ('Wrong','wrong-branch','c0000000-0000-4000-8000-000000000005','lifestyle')$$, 'product branch must match its category', '23503');
 select tst.expect_error($$insert into public.products (name, slug, category_id, branch, price) values ('Neg','neg','c0000000-0000-4000-8000-000000000001','lifestyle',-5)$$, 'negative prices are refused', '23514');
 select tst.expect_error($$insert into public.products (name, slug, category_id, branch) values ('Bad','Bad Slug!','c0000000-0000-4000-8000-000000000001','lifestyle')$$, 'invalid slugs are refused', '23514');
-select tst.expect_error($$insert into public.products (name, slug, category_id, branch) values ('Dup','fresh-okra','c0000000-0000-4000-8000-000000000005','agriculture')$$, 'duplicate slugs are refused', '23505');
+select tst.expect_error($$insert into public.products (name, slug, category_id, branch) values ('Dup','gombo-frais','c0000000-0000-4000-8000-000000000005','agriculture')$$, 'duplicate slugs are refused', '23505');
 select tst.expect_error($$update public.settings set facebook_url = 'javascript:alert(1)'$$, 'social links must be https', '23514');
-select tst.expect_rows($$update public.categories set branch = 'agriculture' where slug = 'home-decor'$$, 1, 'owner moves a category to the other branch');
+select tst.expect_rows($$update public.categories set branch = 'agriculture' where slug = 'decoration-interieure'$$, 1, 'owner moves a category to the other branch');
 select tst.expect_value($$select count(*) from public.products where category_id = 'c0000000-0000-4000-8000-000000000003' and branch <> 'agriculture'$$, 0, 'its products follow (cascade)');
+-- Team management (owner)
+select tst.expect_rows($$insert into public.admin_users (email, role) values ('  Sister@Test.local ', 'owner')$$, 1, 'owner invites a second owner');
+select tst.expect_value($$select count(*) from public.admin_users where email = 'sister@test.local' and invited_by = 'owner@test.local'$$, 1, 'the invitation is normalised and records who invited');
+select tst.expect_value($$select count(*) from public.admin_team() where status = 'invited'$$, 1, 'the team list shows the pending invitation');
+select tst.expect_value($$select count(*) from public.admin_team() where is_you$$, 1, 'the team list marks the current user');
+select tst.expect_error($$insert into public.admin_users (email, role) values ('not-an-email', 'editor')$$, 'invalid emails are refused', '23514');
+select tst.expect_error($$insert into public.admin_users (email, role) values ('x@test.local', 'superuser')$$, 'unknown roles are refused', '23514');
+reset role;
+-- The invited person signs up, then confirms their email.
+insert into auth.users (id, email) values ('00000000-0000-0000-0000-00000000000d', 'sister@test.local');
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000d';
+select tst.expect_value($$select count(*) from public.products where status = 'draft'$$, 0, 'an unconfirmed account has no admin rights');
+reset role;
+update auth.users set email_confirmed_at = now() where id = '00000000-0000-0000-0000-00000000000d';
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000d';
+select tst.expect_value($$select count(*) from public.products where status = 'draft'$$, 1, 'once confirmed, the invited owner sees drafts');
+select tst.expect_rows($$update public.admin_users set role = 'editor' where email = 'editor@test.local'$$, 1, 'second owner manages the team');
+select tst.expect_rows($$delete from public.admin_users where email = 'owner@test.local'$$, 1, 'an owner can remove another owner');
+select tst.expect_error($$delete from public.admin_users where email = 'sister@test.local'$$, 'the last owner cannot be removed', 'P0001');
+select tst.expect_error($$update public.admin_users set role = 'editor' where email = 'sister@test.local'$$, 'the last owner cannot be demoted', 'P0001');
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select tst.expect_rows($$update public.settings set whatsapp_number = '1'$$, 0, 'a removed administrator loses access at once');
 reset role;
 
 \o

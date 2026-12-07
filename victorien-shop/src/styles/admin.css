@@ -5,12 +5,23 @@
 @import "./components.css";
 
 .admin-body { background: #F2EEE5; }
+/* Keep focused or scrolled-to fields clear of the sticky top bar and the fixed bottom tabs / save bar. */
+html:has(.admin-shell) { scroll-padding: 72px 0 150px; }
+@media (min-width: 1000px) { html:has(.admin-shell) { scroll-padding: 72px 0 90px; } }
 .admin-loading { min-height: 100vh; display: grid; place-items: center; color: var(--muted); }
 
 /* ---------- Login ---------- */
 .login-wrap { min-height: 100vh; display: grid; place-items: center; padding: var(--sp-5); }
 .login-card { width: min(100%, 420px); background: var(--paper); border-radius: var(--radius-lg); padding: clamp(1.5rem, 1rem + 3vw, 2.5rem); box-shadow: var(--shadow); display: grid; gap: var(--sp-4); }
 .login-card .brand-name { font-size: 1.5rem; }
+.login-brand { display: flex; align-items: center; gap: 0.7rem; }
+.login-brand img { width: 48px; height: 48px; border-radius: 12px; }
+.login-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 999px; background: var(--ivory); border: 1px solid var(--line); }
+.login-tabs button { min-height: 42px; border: 0; border-radius: 999px; background: transparent; font: inherit; font-size: 0.88rem; font-weight: 600; color: var(--muted); cursor: pointer; }
+.login-tabs button.is-active { background: var(--forest); color: var(--ivory); }
+.login-tabs button:focus-visible, .btn-link:focus-visible { outline: 2px solid var(--forest); outline-offset: 2px; }
+.login-card .link-arrow { justify-self: start; }
+.btn-link { justify-self: center; background: none; border: 0; padding: 0.4rem; font: inherit; font-size: var(--fs-sm); font-weight: 600; color: var(--forest); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; min-height: 40px; }
 .login-card h1 { font-size: 1.6rem; }
 .notice { font-size: var(--fs-sm); padding: 0.8rem 1rem; border-radius: var(--radius-sm); background: var(--sage-soft); color: var(--forest); border: 1px solid var(--sage); }
 .notice--warn { background: #FFF4D6; color: #6B4E00; border-color: #E9D39A; }
@@ -26,7 +37,10 @@
   padding: 0.6rem clamp(1rem, 0.5rem + 2vw, 2rem);
   background: var(--forest); color: var(--ivory);
 }
-.admin-topbar .brand-name { color: var(--ivory); font-size: 1.1rem; }
+.admin-topbar .brand-name { color: var(--ivory); font-size: 1.05rem; white-space: nowrap; }
+.admin-topbar .btn { white-space: nowrap; }
+@media (max-width: 420px) { .admin-topbar .btn-ghost-light { padding: 0.4rem 0.6rem; } .admin-topbar .top-actions { gap: 6px; } }
+@media (max-width: 350px) { .admin-topbar [href="/"] { display: none; } }
 .admin-topbar .top-actions { display: flex; align-items: center; gap: var(--sp-2); }
 .admin-topbar a, .admin-topbar button { color: var(--ivory); }
 .mode-badge { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.2rem 0.55rem; border-radius: 999px; background: rgba(245, 240, 230, 0.16); }
@@ -46,6 +60,7 @@
   .admin-shell { grid-template-columns: 240px minmax(0, 1fr); }
   .admin-sidebar { display: flex; flex-direction: column; gap: var(--sp-2); background: var(--paper); border-right: 1px solid var(--line); padding: var(--sp-5) var(--sp-4); position: sticky; top: 0; height: 100vh; }
   .admin-sidebar .brand { margin-bottom: var(--sp-5); }
+  .admin-sidebar .brand-name { white-space: nowrap; font-size: 1.15rem; }
   .admin-sidebar nav { display: grid; gap: 4px; }
   .admin-sidebar nav a { display: flex; align-items: center; gap: 0.7rem; padding: 0.7rem 0.8rem; border-radius: var(--radius-sm); text-decoration: none; font-weight: 600; color: var(--charcoal); }
   .admin-sidebar nav a svg { width: 20px; height: 20px; }
@@ -72,7 +87,7 @@
 .stat { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--sp-4); display: grid; gap: 4px; text-decoration: none; }
 .stat strong { font-family: var(--font-serif); font-size: 2rem; font-weight: 500; color: var(--forest); line-height: 1; }
 .stat span { font-size: var(--fs-sm); color: var(--muted); font-weight: 600; }
-.stat.lifestyle strong { color: var(--terracotta-ink); }
+.stat.lifestyle strong { color: var(--plum-ink); }
 
 /* ---------- Tables / lists ---------- */
 .table-wrap { overflow-x: auto; }
@@ -102,7 +117,7 @@
   .item { grid-template-columns: 64px minmax(0, 1fr) auto; }
   .item-actions { grid-column: auto; justify-content: flex-end; }
 }
-.badge--lifestyle { background: #F1E2D5; color: #74472B; border-color: transparent; }
+.badge--lifestyle { background: var(--plum-soft); color: var(--plum-ink); border-color: transparent; }
 .badge--agriculture { background: var(--sage); color: var(--forest); border-color: transparent; }
 .badge--published { background: var(--forest); color: var(--ivory); border-color: transparent; }
 .badge--featured { background: #F6EBD2; color: #6E5520; border-color: transparent; }
@@ -168,3 +183,16 @@
 .demo-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2) var(--sp-4); padding: 0.75rem clamp(1rem, 0.5rem + 2vw, 2.5rem); background: #F6E9C4; color: #4a3600; border-bottom: 1px solid #E3CF8F; font-size: var(--fs-sm); }
 .demo-banner p { margin: 0; }
 .btn:has(input[type="file"]:focus-visible) { outline: 2px solid var(--forest); outline-offset: 2px; }
+
+/* ---------- Team ---------- */
+.badge--owner { background: var(--plum-soft); color: var(--plum-ink); border-color: transparent; }
+.badge--active { background: var(--sage); color: var(--forest); border-color: transparent; }
+.badge--pending { background: #FFF4D6; color: #6B4E00; border-color: #E9D39A; }
+.team-avatar { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--sage); color: var(--forest); font-weight: 700; font-size: 1.05rem; text-transform: uppercase; flex: none; }
+.team-avatar--owner { background: var(--plum-soft); color: var(--plum-ink); }
+.team-invite-help { display: grid; gap: var(--sp-2); }
+.team-invite-help ol { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.3rem; }
+.item-actions select { min-height: 38px; font-size: 0.85rem; }
+
+.mt-2 { margin-top: var(--sp-2); }
+.admin-main .notice + .panel, .admin-main .notice + form.panel { margin-top: var(--sp-4); }

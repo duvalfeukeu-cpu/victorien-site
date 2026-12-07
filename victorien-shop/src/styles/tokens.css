@@ -1,19 +1,20 @@
 /* ==========================================================
-   VICTORIEN — Design tokens
-   One brand, two photographic universes.
+   CV-EMVORA — Design tokens (colours taken from the logo)
+   Christine Villa = plum, EMVORA Agrifoods = green, gold details.
    ========================================================== */
 :root {
   /* Core palette */
   --ivory: #F5F0E6;          /* Warm Ivory — main background */
   --paper: #FBF8F2;          /* lighter ivory for cards */
   --ivory-2: #EDE6D8;        /* darker ivory for blocks */
-  --forest: #304B39;         /* Forest Green — common brand colour */
-  --forest-deep: #24392B;
-  --terracotta: #C28C63;     /* Terracotta — lifestyle details (fills, never small text) */
-  --terracotta-ink: #8E5C3B; /* text-safe terracotta (4.9:1 on ivory) */
-  --gold: #B69A63;           /* Champagne gold — hairlines and tiny premium details */
-  --sage: #DDE5D5;           /* Sage Green — agriculture blocks */
-  --sage-soft: #EAEFE4;
+  --forest: #25633A;         /* EMVORA green (logo), deepened for text — 6.3:1 on ivory */
+  --forest-deep: #1C4D2D;
+  --plum: #7E2F84;           /* Christine Villa purple (logo) — fills and buttons */
+  --plum-ink: #6B2370;       /* text-safe plum (8.8:1 on ivory) */
+  --plum-soft: #F2E6F1;      /* light plum for badges and blocks */
+  --gold: #D9B44A;           /* logo gold — hairlines, details, text on dark green only */
+  --sage: #E3EEDC;           /* light green — agriculture blocks */
+  --sage-soft: #EEF4E9;
   --charcoal: #25231F;       /* Deep Charcoal — main text */
   --muted: #655F55;          /* secondary text (5.5:1 on ivory) */
   --line: rgba(37, 35, 31, 0.12);

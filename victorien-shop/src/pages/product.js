@@ -20,12 +20,12 @@ try {
 
 if (!product) {
   root.innerHTML = `<div class="not-found">
-    <span class="eyebrow">Product not found</span>
-    <h1>This product is not available</h1>
-    <p class="lead">It may have been removed or renamed.</p>
-    <div class="hero-actions"><a class="btn btn-primary" href="/catalog/">Browse all products</a><a class="btn btn-outline" href="/">Back to home</a></div>
+    <span class="eyebrow">Produit introuvable</span>
+    <h1>Ce produit n'est pas disponible</h1>
+    <p class="lead">Il a peut-être été retiré ou renommé.</p>
+    <div class="hero-actions"><a class="btn btn-primary" href="/catalog/">Voir tous les produits</a><a class="btn btn-outline" href="/">Retour à l'accueil</a></div>
   </div>`;
-  setMeta({ title: 'Product not found | VICTORIEN', noindex: true });
+  setMeta({ title: 'Produit introuvable | CV-EMVORA', noindex: true });
 } else {
   render(product);
 }
@@ -42,20 +42,20 @@ function render(p) {
 
   root.setAttribute('aria-busy', 'false');
   root.innerHTML = `
-    <nav class="breadcrumbs" aria-label="Breadcrumb"><ol>
-      <li><a href="/">Home</a></li>
+    <nav class="breadcrumbs" aria-label="Fil d'Ariane"><ol>
+      <li><a href="/">Accueil</a></li>
       <li><a href="${b.path}">${esc(b.label)}</a></li>
       ${p.category ? `<li><a href="${catUrl}">${esc(p.category.name)}</a></li>` : ''}
       <li aria-current="page">${esc(p.name)}</li>
     </ol></nav>
-    ${p.status !== 'published' ? '<p class="draft-banner" role="note"><strong>Draft preview.</strong> This product is not visible to the public. Publish it from the admin to make it live.</p>' : ''}
+    ${p.status !== 'published' ? '<p class="draft-banner" role="note"><strong>Aperçu du brouillon.</strong> Ce produit n\'est pas visible du public. Publiez-le depuis l\'administration pour le mettre en ligne.</p>' : ''}
     <div class="product-layout">
       <div class="gallery">
         <div class="gallery-main">${images.length
           ? `<img ${imgAttrs(images[0], '(min-width: 900px) 55vw, 100vw')} alt="${esc(p.name)}" width="960" height="1200" data-main />`
           : `<div class="placeholder-media">${esc(p.name)}</div>`}</div>
-        ${images.length > 1 ? `<div class="gallery-thumbs" role="group" aria-label="Product photos">${images.map((src, i) => `
-          <button type="button" data-src="${esc(src)}" aria-current="${i === 0}" aria-label="Show photo ${i + 1} of ${images.length}">
+        ${images.length > 1 ? `<div class="gallery-thumbs" role="group" aria-label="Photos du produit">${images.map((src, i) => `
+          <button type="button" data-src="${esc(src)}" aria-current="${i === 0}" aria-label="Afficher la photo ${i + 1} sur ${images.length}">
             <img ${imgAttrs(src, '80px')} alt="" loading="lazy" width="76" height="76" />
           </button>`).join('')}</div>` : ''}
       </div>
@@ -65,13 +65,13 @@ function render(p) {
         <div class="product-meta">
           <span class="badge badge--${esc(p.availability)}">${esc(availabilityLabel(p.availability))}</span>
         </div>
-        <p class="product-price${price ? '' : ' is-contact'}">${price ? esc(price) : 'Contact for Price'}</p>
-        <div class="product-desc">${paragraphs(p.description) || '<p>Contact us for more details about this product.</p>'}</div>
+        <p class="product-price${price ? '' : ' is-contact'}">${price ? esc(price) : 'Prix sur demande'}</p>
+        <div class="product-desc">${paragraphs(p.description) || '<p>Contactez-nous pour plus de détails sur ce produit.</p>'}</div>
         <div class="product-actions">
           <a class="btn btn-primary btn-block" ${wa ? `href="${esc(wa)}" target="_blank" rel="noopener"` : 'href="/contact/" data-wa-missing'}>${icons.whatsapp}${esc(label)}</a>
-          <a class="btn btn-outline btn-block" href="${catUrl}">Back to ${esc(p.category?.name ?? b.label)}</a>
+          <a class="btn btn-outline btn-block" href="${catUrl}">Retour à ${esc(p.category?.name ?? b.label)}</a>
         </div>
-        <p class="product-note">No online payment: we confirm price, availability${p.branch === 'lifestyle' ? ', personalisation' : ''} and delivery with you on WhatsApp.</p>
+        <p class="product-note">Pas de paiement en ligne : nous confirmons avec vous sur WhatsApp le prix, la disponibilité${p.branch === 'lifestyle' ? ', la personnalisation' : ''} et la livraison.</p>
       </div>
     </div>`;
 
@@ -87,7 +87,7 @@ function render(p) {
 
   const description = excerpt(`${p.name}. ${p.description || ''}`, 155);
   setMeta({
-    title: `${p.name} | ${p.category?.name ?? b.label} | VICTORIEN`,
+    title: `${p.name} | ${p.category?.name ?? b.label} | CV-EMVORA`,
     description,
     image: images[0]?.startsWith('/') ? images[0].replace(/-960\.webp$/, '.jpg') : images[0],
     url,
@@ -100,7 +100,7 @@ function render(p) {
     description: p.description || undefined,
     image: images.map((i) => new URL(i, location.origin).href).filter((i) => i.startsWith('http')),
     category: p.category?.name,
-    brand: { '@type': 'Brand', name: settings.business_name || 'VICTORIEN' },
+    brand: { '@type': 'Brand', name: settings.business_name || 'CV-EMVORA' },
     url,
   };
   // Offers are only declared when a real price exists (never invented).

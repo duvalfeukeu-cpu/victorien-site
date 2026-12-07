@@ -17,7 +17,7 @@ export function waUrl(settings, message) {
 }
 
 function brand(settings) {
-  return settings?.business_name || 'VICTORIEN';
+  return settings?.business_name || 'CV-EMVORA';
 }
 
 /** Is this item an agricultural service (inquiry wording instead of an order)? */
@@ -30,29 +30,29 @@ export function productMessage(product, settings, pageUrl) {
   const price = formatPrice(product.price, product.currency || settings?.currency);
   const link = pageUrl ? `\n${pageUrl}` : '';
   if (isService(product)) {
-    return `Hello ${brand(settings)}, I would like more information about your agricultural service: ${name}.${link}`;
+    return `Bonjour ${brand(settings)}, je souhaite des informations sur votre service agricole : ${name}.${link}`;
   }
   if (product.availability === 'unavailable') {
-    return `Hello ${brand(settings)}, I am interested in "${name}". Will it be available again soon?${link}`;
+    return `Bonjour ${brand(settings)}, je suis intéressé(e) par « ${name} ». Sera-t-il bientôt de nouveau disponible ?${link}`;
   }
   if (price) {
-    return `Hello ${brand(settings)}, I would like to order "${name}" (${price}). Is it available?${link}`;
+    return `Bonjour ${brand(settings)}, je souhaite commander « ${name} » (${price}). Est-il disponible ?${link}`;
   }
-  return `Hello ${brand(settings)}, I am interested in "${name}". Could you tell me the price and availability?${link}`;
+  return `Bonjour ${brand(settings)}, je suis intéressé(e) par « ${name} ». Pouvez-vous m'indiquer le prix et la disponibilité ?${link}`;
 }
 
 export function productCtaLabel(product) {
-  const isProductionShowcase = product.branch === 'agriculture' && product.category?.slug === 'farm-production';
+  const isProductionShowcase = product.branch === 'agriculture' && product.category?.slug === 'production-agricole';
   if (isService(product) || product.availability === 'unavailable' || isProductionShowcase) {
-    return 'Ask for Information';
+    return 'Demander des informations';
   }
-  return 'Order on WhatsApp';
+  return 'Commander sur WhatsApp';
 }
 
 export const GENERAL_MESSAGES = {
-  general: (s) => `Hello ${brand(s)}, I would like more information about your products.`,
-  lifestyle: (s) => `Hello ${brand(s)}, I would like more information about your lifestyle collection.`,
-  candles: (s) => `Hello ${brand(s)}, I would like more information about your scented candles.`,
-  agriculture: (s) => `Hello ${brand(s)}, I would like more information about your agricultural products.`,
-  services: (s) => `Hello ${brand(s)}, I would like more information about your agricultural services.`,
+  general: (s) => `Bonjour ${brand(s)}, je souhaite des informations sur vos produits.`,
+  lifestyle: (s) => `Bonjour ${brand(s)}, je souhaite des informations sur la boutique Christine Villa.`,
+  candles: (s) => `Bonjour ${brand(s)}, je souhaite des informations sur vos bougies parfumées.`,
+  agriculture: (s) => `Bonjour ${brand(s)}, je souhaite des informations sur les produits EMVORA Agrifoods.`,
+  services: (s) => `Bonjour ${brand(s)}, je souhaite des informations sur vos services agricoles.`,
 };

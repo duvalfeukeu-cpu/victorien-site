@@ -15,10 +15,10 @@ const category = (await getCategories({ branch })).find((c) => c.slug === slug);
 const b = BRANCHES[branch];
 
 if (!category || !b) {
-  $('[data-title]').textContent = 'Collection not found';
-  $('[data-desc]').innerHTML = 'This collection does not exist or has been moved. <a href="/catalog/">Browse all products</a>.';
+  $('[data-title]').textContent = 'Collection introuvable';
+  $('[data-desc]').innerHTML = 'Cette collection n\'existe pas ou a été déplacée. <a href="/catalog/">Voir tous les produits</a>.';
   $('[data-products-section]').hidden = true;
-  setMeta({ title: 'Collection not found | VICTORIEN', noindex: true });
+  setMeta({ title: 'Collection introuvable | CV-EMVORA', noindex: true });
 } else {
   const url = `${location.origin}/${branch}/${encodeURIComponent(category.slug)}`;
   $('[data-hero]').classList.add(`branch-${branch}`);
@@ -26,7 +26,7 @@ if (!category || !b) {
   if (branch === 'lifestyle') $('[data-branch-label]').classList.add('eyebrow--lifestyle');
   $('[data-title]').textContent = category.name;
   $('[data-desc]').textContent = category.description || '';
-  $('[data-crumbs]').innerHTML = `<li><a href="/">Home</a></li><li><a href="${b.path}">${esc(b.label)}</a></li><li aria-current="page">${esc(category.name)}</li>`;
+  $('[data-crumbs]').innerHTML = `<li><a href="/">Accueil</a></li><li><a href="${b.path}">${esc(b.label)}</a></li><li aria-current="page">${esc(category.name)}</li>`;
   // The edge function (netlify/edge-functions/seo.js) may already have rendered the heading block.
   const prerendered = $('[data-hero]').hasAttribute('data-prerendered');
   if (prerendered) {
@@ -37,13 +37,13 @@ if (!category || !b) {
   } else {
     $('[data-hero-inner]').classList.add('no-media');
   }
-  const description = `${category.name} by VICTORIEN. ${category.description || ''} Order or ask for information on WhatsApp.`.trim();
-  setMeta({ title: `${category.name} | ${b.label} | VICTORIEN`, description, image: category.cover_image?.replace(/-960\.webp$/, '.jpg'), url });
+  const description = `${category.name}, ${b.label} (CV-EMVORA). ${category.description || ''} Commandez ou renseignez-vous sur WhatsApp.`.trim();
+  setMeta({ title: `${category.name} | ${b.label} | CV-EMVORA`, description, image: category.cover_image?.replace(/-960\.webp$/, '.jpg'), url });
   setJsonLd('ld-breadcrumb', {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: `${location.origin}/` },
+      { '@type': 'ListItem', position: 1, name: 'Accueil', item: `${location.origin}/` },
       { '@type': 'ListItem', position: 2, name: b.label, item: `${location.origin}${b.path}` },
       { '@type': 'ListItem', position: 3, name: category.name, item: url },
     ],

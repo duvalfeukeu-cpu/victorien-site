@@ -1,80 +1,109 @@
-# Guide de l'administration — VICTORIEN
+# Guide de l'administration — CV-EMVORA
 
 L'administration permet de gérer le site sans toucher au code.
-Adresse : **`https://<adresse-du-site>/admin`** (l'interface est en anglais, comme le site).
+Adresse : **`https://<adresse-du-site>/admin/`**
 
 ---
 
 ## 1. Se connecter
 
-- Saisir l'e-mail et le mot de passe du compte administrateur, puis **Sign in**.
-- **Sign out** (en haut à droite) pour se déconnecter, surtout sur un ordinateur partagé.
-- Si un bandeau jaune **Demo mode** s'affiche : le site n'est pas encore relié à sa base de données. Vos modifications restent dans ce navigateur ; voir la section 6.
+- **Se connecter** : saisir l'e-mail et le mot de passe, puis **Se connecter**.
+- **Déconnexion** (en haut à droite) : à faire surtout sur un ordinateur partagé.
+- **Mot de passe oublié ?** : saisir son adresse, ouvrir l'e-mail reçu et cliquer sur le lien. On arrive sur l'écran **Nouveau mot de passe**.
+- Si un bandeau jaune **Mode démo** s'affiche, le site n'est pas encore relié à sa base de données. Vos modifications restent alors dans ce navigateur (voir la section 7).
 
-## 2. Tableau de bord (*Dashboard*)
+### Première connexion d'une personne ajoutée à l'équipe
+1. Ouvrir `https://<adresse-du-site>/admin/`.
+2. Choisir l'onglet **Créer mon compte**.
+3. Saisir **la même adresse e-mail** que celle ajoutée par le propriétaire, puis choisir un mot de passe (8 caractères minimum).
+4. Ouvrir l'e-mail de confirmation et cliquer sur le lien. On arrive directement dans l'administration.
 
-- Les chiffres : total des produits, publiés, brouillons, indisponibles, Lifestyle, Agriculture. Cliquer sur un chiffre ouvre la liste correspondante.
-- **Category Overview** : nombre de produits par catégorie.
-- **Public information checklist** : ce qui manque encore (numéro WhatsApp, e-mail, ville, réseaux sociaux, photos).
+Une adresse qui n'a pas été ajoutée dans **Équipe** ne peut pas créer de compte.
 
-## 3. Produits (*Products*)
+## 2. Tableau de bord
+
+- **Les chiffres** : produits au total, publiés, brouillons, indisponibles, Christine Villa, EMVORA Agrifoods. Cliquer sur un chiffre ouvre la liste correspondante.
+- **Catégories** : nombre de produits par catégorie.
+- **Informations publiques à compléter** : ce qui manque encore (numéro WhatsApp, e-mail, ville, réseaux sociaux, photos).
+
+## 3. Produits
 
 ### Ajouter un produit
-1. **Products › Add Product**.
-2. **Product Name** : le nom affiché (ex. « Lavender Candle Gift Box »). L'adresse de la page (*slug*) se crée toute seule.
-3. **Business Branch** : *Lifestyle & Shop* ou *Agriculture*, puis **Category**.
-4. **Description** : laisser une ligne vide pour faire un nouveau paragraphe.
-5. **Price (optional)** : laisser vide si le prix dépend de la personnalisation ou de la saison → le site affiche *Contact for Price*. Sinon saisir le nombre, sans espace ni devise (ex. `7500`).
-6. **Availability** :
-   - *Available* : disponible ;
-   - *Made to order* : fabriqué sur commande ;
-   - *Seasonal* : selon la saison ;
-   - *Currently unavailable* : le produit reste visible, mais le bouton devient *Ask for Information*.
-7. **Photos** : glisser les photos ou toucher la zone pour les choisir (JPG, PNG ou WebP, 15 Mo maximum). Elles sont réduites automatiquement, **sans modifier les couleurs**. **Set main** choisit la **photo principale** (celle de la carte produit), **Remove** retire une photo.
-8. **Publication Status** : *Draft* (brouillon, invisible) ou *Published* (visible sur le site).
-9. **Featured** : met le produit en avant sur la page d'accueil (les bougies passent toujours en premier).
-10. **Save Product**. L'aperçu à droite montre la carte produit telle qu'elle apparaîtra.
+1. **Produits › Ajouter un produit**.
+2. **Nom du produit** : le nom affiché (ex. « Coffret bougies lavande »). L'adresse de la page (*slug*) se crée toute seule.
+3. **Univers** : *Christine Villa* ou *EMVORA Agrifoods*, puis **Catégorie**.
+4. **Description** : laisser une ligne vide pour commencer un nouveau paragraphe.
+5. **Prix (facultatif)** : laisser vide si le prix dépend de la personnalisation ou de la saison. Le site affiche alors *Prix sur demande*. Sinon, saisir le nombre sans espace ni devise (ex. `7500`).
+6. **Disponibilité** :
+   - *Disponible* ;
+   - *Sur commande* : fabriqué à la demande ;
+   - *Selon la saison* ;
+   - *Momentanément indisponible* : le produit reste visible, mais le bouton devient *Demander des informations*.
+7. **Photos** : glisser les photos, ou toucher la zone pour les choisir (JPG, PNG ou WebP, 15 Mo maximum).
+   - Elles sont réduites automatiquement, **sans modifier les couleurs**.
+   - **Principale** choisit la photo de la carte produit.
+   - **Retirer** enlève une photo.
+8. **Statut de publication** : *Brouillon* (invisible) ou *Publié* (visible sur le site).
+9. **En vedette** : met le produit en avant sur la page d'accueil. Les bougies parfumées passent toujours en premier.
+10. **Enregistrer le produit**. L'aperçu montre la carte produit telle qu'elle apparaîtra.
 
 ### Modifier, masquer, supprimer
-- Dans la liste, **Edit** ouvre le produit pour le modifier.
-- Les boutons de la liste : **Publish / Unpublish** (publier ou retirer du site), **Feature / Unfeature** (mettre en avant ou non), **Delete** (supprimer, avec confirmation).
+- Dans la liste, **Modifier** ouvre le produit.
+- Les autres boutons de la liste :
+  - **Publier / Dépublier** : mettre le produit sur le site ou l'en retirer ;
+  - **Mettre en vedette / Retirer de la vedette** ;
+  - **Supprimer**, avec une confirmation.
 - La recherche et les filtres en haut de la liste aident à retrouver un produit.
-- Pour retirer un produit temporairement, le passer en *Draft* plutôt que de le supprimer.
+- Pour retirer un produit temporairement, le passer en *Brouillon* plutôt que de le supprimer.
 
 ### Bonnes pratiques
 - N'utiliser que de **vraies photos** du produit vendu.
-- Un prix affiché doit être le prix réel ; en cas de doute, laisser vide.
-- Les commandes arrivent sur WhatsApp avec le nom du produit (et le prix s'il est renseigné) déjà écrits.
+- Un prix affiché doit être le prix réel. En cas de doute, laisser vide.
+- Les commandes arrivent sur WhatsApp avec le nom du produit déjà écrit, et le prix s'il est renseigné.
 
-## 4. Catégories (*Categories*) — compte propriétaire uniquement
+## 4. Catégories (propriétaires uniquement)
 
-- **Add Category** : nom, univers (*Business Branch*), ordre d'affichage, description, photo de couverture (**Upload**).
-- Cocher **Service category** pour une catégorie de prestations (ex. *Agricultural Services*) : le bouton devient *Ask for Information* et le message WhatsApp est adapté.
-- Une catégorie qui contient encore des produits **ne peut pas être supprimée** : déplacer ou supprimer ses produits d'abord.
+- **Ajouter une catégorie** : nom, univers, ordre d'affichage, description et image de couverture (**Envoyer une image**).
+- **Catégorie de prestations** (ex. *Services agricoles*) : le bouton devient *Demander des informations* et le message WhatsApp est adapté.
+- Une catégorie qui contient encore des produits **ne peut pas être supprimée**. Déplacez ou supprimez d'abord ses produits.
+- Deux catégories sont prêtes mais encore vides : *Produits ménagers & cosmétiques* (Christine Villa) et *Transformation agroalimentaire* (EMVORA Agrifoods). Elles affichent « bientôt » tant qu'aucun produit n'est publié.
 
-## 5. Réglages (*Settings*) — compte propriétaire uniquement
+## 5. Équipe (propriétaires uniquement)
+
+C'est ici que l'on ajoute d'autres administrateurs, par exemple une sœur ou un associé.
+
+1. **Équipe › Ajouter un administrateur** : saisir son adresse e-mail et choisir le rôle.
+   - **Propriétaire** : gère tout (produits, catégories, réglages et équipe).
+   - **Éditeur** : gère seulement les produits.
+2. Cliquer sur **Ajouter à l'équipe**.
+3. Lui envoyer les instructions avec **Envoyer les instructions sur WhatsApp** ou **Copier le message**. La personne suit ensuite la section 1, « Première connexion ».
+
+Dans la liste des membres :
+- l'état indique *Pas encore de compte*, *E-mail à confirmer* ou *Compte actif* ;
+- le menu déroulant change le rôle ;
+- **Retirer** supprime l'accès **immédiatement** ;
+- il reste toujours au moins un propriétaire : le dernier ne peut être ni retiré, ni rétrogradé ;
+- vous ne pouvez pas modifier votre propre rôle (demandez à un autre propriétaire).
+
+## 6. Réglages (propriétaires uniquement)
 
 | Champ | Usage |
 |---|---|
-| Business Name | Nom affiché dans l'en-tête, le pied de page et les messages WhatsApp |
-| WhatsApp Number | Numéro qui reçoit **toutes** les commandes, avec l'indicatif (ex. `+237 6XX XXX XXX`). Le bouton **Test WhatsApp link** vérifie le numéro. |
-| Email, Public Phone, Location | Affichés sur la page Contact et dans le pied de page |
-| Default Currency | Devise des nouveaux produits (XAF par défaut) |
-| Facebook / Instagram / TikTok | Liens complets commençant par `https://` |
-| Public Contact Information | Horaires, zones de livraison… |
+| Nom de l'entreprise | Utilisé dans les messages WhatsApp (CV-EMVORA par défaut) |
+| Numéro WhatsApp | Numéro qui reçoit **toutes** les commandes, avec l'indicatif (ex. `+237 6XX XXX XXX`). Le bouton **Tester le lien WhatsApp** vérifie le numéro. |
+| E-mail, Téléphone public, Ville ou zone | Affichés sur la page Contact et dans le pied de page |
+| Devise par défaut | Devise des nouveaux produits (XAF par défaut) |
+| Liens Facebook / Instagram / TikTok | Liens complets commençant par `https://` |
+| Informations de contact publiques | Horaires, zones de livraison… |
 
-Penser à **Save Settings**.
+Penser à cliquer sur **Enregistrer les réglages**.
 
-## 6. Mode démo (tant que la base de données n'est pas reliée)
+## 7. Mode démo (tant que la base de données n'est pas reliée)
 
 - Tout fonctionne, mais les modifications sont **enregistrées seulement dans ce navigateur** : les visiteurs ne les voient pas encore.
-- **Settings › Demo data** :
-  - **Export my changes** : télécharge un fichier avec tous les produits, photos, catégories et réglages. **L'envoyer au développeur** pour qu'il le publie.
-  - **Import a file** : reprendre ce fichier sur un autre ordinateur ou navigateur.
-  - **Restore the starter catalogue** : revenir au catalogue de départ (exporter avant !).
-- Ne pas vider les données du navigateur avant d'avoir exporté.
-
-## 7. Rôles
-
-- **Owner** (propriétaire) : tout, y compris catégories et réglages.
-- **Editor** : produits uniquement. Pour ajouter un compte, demander au développeur (README, section 4).
+- La page Équipe fonctionne aussi pour essayer, mais les vrais comptes n'existent qu'une fois Supabase relié.
+- **Réglages › Données du mode démo** :
+  - **Exporter mes modifications** : télécharge un fichier avec tous les produits, photos, catégories et réglages. **Envoyez-le au développeur** pour qu'il le publie.
+  - **Importer un fichier** : reprend ce fichier sur un autre ordinateur ou navigateur.
+  - **Revenir au catalogue de départ** : efface vos modifications. Exportez avant !
+- Ne videz pas les données du navigateur avant d'avoir exporté.

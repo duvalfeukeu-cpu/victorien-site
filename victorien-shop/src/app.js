@@ -15,7 +15,7 @@ function initNav() {
   if (!toggle || !menu) return;
   const setOpen = (open) => {
     toggle.setAttribute('aria-expanded', String(open));
-    toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    toggle.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
     menu.hidden = !open;
     document.body.classList.toggle('menu-open', open);
   };
@@ -55,7 +55,7 @@ export function applyWhatsApp(settings, root = document) {
 }
 
 function applySettings(s) {
-  $$('[data-setting="business_name"]').forEach((el) => { el.textContent = s.business_name || 'VICTORIEN'; });
+  $$('[data-setting="business_name"]').forEach((el) => { el.textContent = s.business_name || 'CV-EMVORA'; });
   applyWhatsApp(s);
 
   const contact = $('[data-footer-contact]');
@@ -65,7 +65,7 @@ function applySettings(s) {
     if (s.phone) items.push(`<li><a href="tel:${esc(s.phone.replace(/[^\d+]/g, ''))}">${esc(s.phone)}</a></li>`);
     if (s.email) items.push(`<li><a href="mailto:${esc(s.email)}">${esc(s.email)}</a></li>`);
     if (s.location) items.push(`<li>${esc(s.location)}</li>`);
-    items.push('<li><a href="/contact/">Contact page</a></li>');
+    items.push('<li><a href="/contact/">Page contact</a></li>');
     contact.innerHTML = items.join('');
     applyWhatsApp(s, contact);
   }
@@ -99,7 +99,7 @@ export async function initApp() {
     const missing = e.target.closest('[data-wa-missing]');
     if (missing) {
       e.preventDefault();
-      toast('Our WhatsApp line will be available very soon. Please check the contact page.');
+      toast('Notre ligne WhatsApp sera disponible très bientôt. Consultez la page contact.');
     }
   });
 
@@ -109,7 +109,7 @@ export async function initApp() {
     applySettings(settings);
   } catch (e) {
     console.error(e);
-    settings = { business_name: 'VICTORIEN', currency: 'XAF' };
+    settings = { business_name: 'CV-EMVORA', currency: 'XAF' };
     applyWhatsApp(settings);
   }
   footerCategories().catch(console.error);

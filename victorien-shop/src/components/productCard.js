@@ -22,7 +22,7 @@ export function productCard(p, settings, { sizes } = {}) {
     <div class="pc-body">
       <p class="pc-cat">${esc(p.category?.name ?? '')}</p>
       <h3 class="pc-title"><a href="${url}">${esc(p.name)}</a></h3>
-      <p class="pc-price${price ? '' : ' is-contact'}">${price ? esc(price) : 'Contact for Price'}</p>
+      <p class="pc-price${price ? '' : ' is-contact'}">${price ? esc(price) : 'Prix sur demande'}</p>
       <div class="pc-actions">
         <a class="btn btn-primary btn-sm" ${wa ? `href="${esc(wa)}" target="_blank" rel="noopener"` : 'href="/contact/" data-wa-missing'}
            aria-label="${esc(label)}: ${esc(p.name)}">${icons.whatsapp}<span>${esc(label)}</span></a>

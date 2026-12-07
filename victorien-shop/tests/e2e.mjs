@@ -15,8 +15,9 @@ const { chromium, devices } = require('playwright');
 const BASE = process.env.BASE_URL || 'http://localhost:4173';
 
 const PAGES = ['/', '/lifestyle/', '/agriculture/', '/catalog/', '/about/', '/contact/', '/privacy/',
-  '/lifestyle/scented-candles', '/lifestyle/fashion-accessories', '/agriculture/agricultural-services',
-  '/product/pink-bubble-candle', '/product/fresh-tomatoes', '/product/nope', '/admin/'];
+  '/lifestyle/bougies-parfumees', '/lifestyle/mode-accessoires', '/agriculture/services-agricoles',
+  '/agriculture/transformation-agroalimentaire', '/lifestyle/produits-menagers-cosmetiques',
+  '/product/bougie-bulle-rose', '/product/tomates-fraiches', '/product/nope', '/admin/'];
 const DEVICES = {
   'iPhone 13': devices['iPhone 13'],
   'Pixel 7': devices['Pixel 7'],
@@ -49,7 +50,7 @@ for (const [name, device] of Object.entries(DEVICES)) {
     assert.deepEqual(page.errors, [], `${name} ${path}: JS errors`);
     assert.ok(await page.locator('h1').count() >= 1, `${name} ${path}: missing h1`);
     const lang = await page.getAttribute('html', 'lang');
-    assert.equal(lang, 'en', `${name} ${path}: lang`);
+    assert.equal(lang, 'fr', `${name} ${path}: lang`);
   }
   ok(`${name}: ${PAGES.length} pages load without errors or horizontal scroll`);
   await page.context().close();
@@ -68,40 +69,40 @@ for (const [name, device] of Object.entries(DEVICES)) {
   await toggle.click();
   await page.locator('#mobile-menu a[href="/agriculture/"]').click();
   await page.waitForURL('**/agriculture/');
-  assert.equal(await page.locator('.main-nav a[aria-current="page"], #mobile-menu a[aria-current="page"]').first().textContent(), 'Agriculture');
+  assert.equal(await page.locator('.main-nav a[aria-current="page"], #mobile-menu a[aria-current="page"]').first().textContent(), 'EMVORA Agrifoods');
   ok('mobile menu opens, closes with Escape and navigates');
   await page.context().close();
 }
 
-// 3. Catalogue search and filters; "Contact for Price"; featured candles first.
+// 3. Catalogue search and filters; "Prix sur demande"; featured candles first.
 {
   const page = await newPage(DEVICES['Pixel 7']);
   await page.goto(`${BASE}/catalog/`, { waitUntil: 'networkidle' });
   assert.equal(await page.locator('.product-card').count(), 11);
-  await page.fill('input[type="search"]', 'okra');
+  await page.fill('input[type="search"]', 'gombo');
   await page.waitForTimeout(400);
   assert.equal(await page.locator('.product-card').count(), 1);
-  assert.match(page.url(), /q=okra/);
+  assert.match(page.url(), /q=gombo/);
   await page.fill('input[type="search"]', '');
   await page.selectOption('[data-branch]', 'agriculture');
   await page.waitForTimeout(300);
   assert.equal(await page.locator('.product-card').count(), 3);
-  await page.click('.chip[data-cat="farm-production"]');
+  await page.click('.chip[data-cat="production-agricole"]');
   await page.waitForTimeout(300);
   assert.equal(await page.locator('.product-card').count(), 1);
-  assert.equal(await page.locator('.product-card .pc-price').first().textContent(), 'Contact for Price');
-  ok('catalogue: search, universe filter, category filter, URL sync, "Contact for Price"');
+  assert.equal(await page.locator('.product-card .pc-price').first().textContent(), 'Prix sur demande');
+  ok('catalogue: search, universe filter, category filter, URL sync, "Prix sur demande"');
 
   await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
-  assert.equal(await page.locator('[data-featured] .pc-cat').first().textContent(), 'Scented Candles');
+  assert.equal(await page.locator('[data-featured] .pc-cat').first().textContent(), 'Bougies parfumées');
   ok('home: featured products start with scented candles');
 
-  await page.goto(`${BASE}/lifestyle/fashion-accessories`, { waitUntil: 'networkidle' });
-  assert.match(await page.locator('.empty-state h3').textContent(), /coming soon/i);
+  await page.goto(`${BASE}/lifestyle/mode-accessoires`, { waitUntil: 'networkidle' });
+  assert.match(await page.locator('.empty-state h3').textContent(), /bientôt/i);
   ok('empty category shows a neutral "coming soon" state (no fake products)');
 
   await page.goto(`${BASE}/product/nope`, { waitUntil: 'networkidle' });
-  assert.match(await page.locator('h1').textContent(), /not available/);
+  assert.match(await page.locator('h1').textContent(), /pas disponible/i);
   ok('unknown product shows a not-found state');
   await page.context().close();
 }
@@ -126,8 +127,8 @@ for (const [name, device] of Object.entries(DEVICES)) {
 
   // New product with price and image
   await page.goto(`${BASE}/admin/#/products/new`);
-  await page.fill('#f-name', 'Lavender Candle Gift Box');
-  await page.selectOption('#f-category', { label: 'Scented Candles' });
+  await page.fill('#f-name', 'Coffret bougies lavande');
+  await page.selectOption('#f-category', { label: 'Bougies parfumées' });
   await page.fill('#f-desc', 'E2E test product.');
   await page.fill('#f-price', '7500');
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
@@ -135,40 +136,41 @@ for (const [name, device] of Object.entries(DEVICES)) {
   writeFileSync(imgPath, png);
   await page.setInputFiles('[data-file]', imgPath);
   await page.waitForSelector('.image-item.is-main img');
-  assert.match(await page.locator('[data-preview] .pc-price').textContent(), /7,500/);
-  await page.check('input[name="status"][value="published"]', { force: true });
+  assert.match(await page.locator('[data-preview] .pc-price').textContent(), /7\u202f500|7 500/);
+  await page.check('input[name="status"][value="published"]');
+  assert.equal(await page.isChecked('input[name="status"][value="published"]'), true);
   await page.check('input[name="featured"]');
   await page.click('[data-save]');
   await page.waitForURL(/#\/products\/[\w-]+$/);
   ok('admin: product created with image, price, featured, published');
 
   // Public side: visible, WhatsApp link prefilled with name + price
-  await page.goto(`${BASE}/product/lavender-candle-gift-box`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/product/coffret-bougies-lavande`, { waitUntil: 'networkidle' });
   const wa = await page.locator('.product-actions a.btn-primary').getAttribute('href');
   assert.match(wa, /^https:\/\/wa\.me\/237600000000\?text=/);
   const text = decodeURIComponent(wa.split('text=')[1]);
-  assert.match(text, /Lavender Candle Gift Box/);
-  assert.match(text, /7,500/);
-  assert.match(await page.locator('.product-price').textContent(), /7,500/);
+  assert.match(text, /Coffret bougies lavande/);
+  assert.match(text, /7\s500/);
+  assert.match(await page.locator('.product-price').textContent(), /7\s500/);
   ok('public: product page shows price; WhatsApp message prefilled with name and price');
 
   // Unpublish -> hidden for visitors
   await page.goto(`${BASE}/admin/#/products`);
-  const row = page.locator('.item', { hasText: 'Lavender Candle Gift Box' });
+  const row = page.locator('.item', { hasText: 'Coffret bougies lavande' });
   await row.locator('[data-act="publish"]').click();
   await page.waitForTimeout(300);
-  assert.match(await row.textContent(), /Draft/);
-  await page.goto(`${BASE}/catalog/?q=lavender`, { waitUntil: 'networkidle' });
+  assert.match(await row.textContent(), /Brouillon/);
+  await page.goto(`${BASE}/catalog/?q=lavande`, { waitUntil: 'networkidle' });
   assert.equal(await page.locator('.product-card').count(), 0);
   ok('admin: unpublished product disappears from the public catalogue');
 
   // Categories: deleting a used category is refused; empty one can be added and deleted
   await page.goto(`${BASE}/admin/#/categories`);
-  const usedDelete = page.locator('.item', { hasText: 'Resin Creations' }).locator('[data-act="delete"]');
+  const usedDelete = page.locator('.item', { hasText: 'Créations en résine' }).locator('[data-act="delete"]');
   assert.match(await usedDelete.getAttribute('class'), /is-muted/);
   await usedDelete.click();
   await page.waitForSelector('.toast.is-visible');
-  assert.match(await page.locator('.toast').textContent(), /still contains/);
+  assert.match(await page.locator('.toast').textContent(), /contient encore/);
   await page.click('[data-act="new"]');
   await page.fill('#c-name', 'Babouches');
   await page.click('[data-cat-form] button[type="submit"]');
@@ -180,12 +182,39 @@ for (const [name, device] of Object.entries(DEVICES)) {
 
   // Delete product
   await page.goto(`${BASE}/admin/#/products`);
-  await page.locator('.item', { hasText: 'Lavender Candle Gift Box' }).locator('[data-act="delete"]').click();
+  await page.locator('.item', { hasText: 'Coffret bougies lavande' }).locator('[data-act="delete"]').click();
   await page.click('[data-confirm-ok]');
-  await page.waitForSelector('.item:has-text("Lavender Candle Gift Box")', { state: 'detached' });
+  await page.waitForSelector('.item:has-text("Coffret bougies lavande")', { state: 'detached' });
   ok('admin: product deleted');
 
-  for (const view of ['#/dashboard', '#/products', '#/products/new', '#/categories', '#/settings']) {
+  // Team: add a second owner and an editor, the last owner cannot be removed.
+  await page.goto(`${BASE}/admin/#/team`);
+  await page.waitForSelector('[data-invite]');
+  await page.fill('#t-email', ' Soeur@Example.com ');
+  await page.selectOption('#t-role', 'owner');
+  await page.click('[data-invite] button[type="submit"]');
+  await page.waitForSelector('.item[data-email="soeur@example.com"]');
+  assert.match(await page.locator('[data-invite-help]').textContent(), /Créer mon compte/);
+  await page.fill('#t-email', 'soeur@example.com');
+  await page.click('[data-invite] button[type="submit"]');
+  await page.waitForSelector('.toast.is-visible');
+  assert.match(await page.locator('.toast').textContent(), /déjà/);
+  await page.fill('#t-email', 'pas-un-email');
+  await page.click('[data-invite] button[type="submit"]');
+  await page.waitForFunction(() => /invalide/.test(document.querySelector('.toast')?.textContent || ''));
+  await page.fill('#t-email', 'aide@example.com');
+  await page.selectOption('#t-role', 'editor');
+  await page.click('[data-invite] button[type="submit"]');
+  await page.waitForSelector('.item[data-email="aide@example.com"]');
+  assert.equal(await page.locator('.item[data-email]').count(), 3);
+  await page.locator('.item[data-email="aide@example.com"] [data-act="remove"]').click();
+  await page.click('[data-confirm-ok]');
+  await page.waitForSelector('.item[data-email="aide@example.com"]', { state: 'detached' });
+  await page.selectOption('.item[data-email="soeur@example.com"] [data-role]', 'editor');
+  await page.waitForFunction(() => /Éditeur/.test(document.querySelector('.item[data-email="soeur@example.com"]')?.textContent || ''));
+  ok('admin: team — invite (normalised email), duplicate and invalid refused, change role, remove');
+
+  for (const view of ['#/dashboard', '#/products', '#/products/new', '#/categories', '#/team', '#/settings']) {
     await page.goto(`${BASE}/admin/${view}`, { waitUntil: 'networkidle' });
     await page.waitForTimeout(200);
     const overflow = await page.evaluate(() => Math.max(document.documentElement.scrollWidth, window.innerWidth) - 390);
@@ -207,7 +236,7 @@ if (process.env.SHOTS) {
   mkdirSync(process.env.SHOTS, { recursive: true });
   for (const [name, device] of [['mobile', DEVICES['iPhone 13']], ['desktop', DEVICES.Desktop]]) {
     const page = await newPage(device);
-    for (const path of ['/', '/lifestyle/', '/agriculture/', '/product/personalized-resin-notebook-set', '/lifestyle/resin-creations', '/contact/', '/admin/']) {
+    for (const path of ['/', '/lifestyle/', '/agriculture/', '/product/carnet-personnalise-en-resine', '/lifestyle/creations-en-resine', '/contact/', '/admin/']) {
       await page.goto(BASE + path, { waitUntil: 'networkidle' });
       await page.evaluate(() => document.querySelectorAll('.reveal').forEach((el) => el.classList.add('is-in')));
       await page.waitForTimeout(700);

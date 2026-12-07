@@ -1,12 +1,13 @@
 -- =====================================================================
--- VICTORIEN — Supabase schema
+-- CV-EMVORA — Supabase schema
 -- Run once in Supabase › SQL Editor (safe to re-run).
 --
 -- Security model (Row Level Security):
 --   * Visitors (anon)            : read published products, categories, settings.
 --   * Signed-in non-admins       : same as visitors.
---   * Admins (table admin_users) : owner  -> everything
+--   * Admins (table admin_users) : owner  -> everything, including the team
 --                                  editor -> products only
+--   * Accounts can only be created for emails an owner has invited.
 --   * Writes are always checked in the database, never only in the browser.
 --   * The service_role key is never used by the website.
 -- =====================================================================
@@ -14,13 +15,48 @@
 create extension if not exists pgcrypto;
 
 -- ---------------------------------------------------------------------
--- Admin users and roles
+-- Administrators and roles
+-- An administrator is identified by email. The owner adds an email in the
+-- admin (Team page); that person then creates their account on /admin.
+-- Only invited emails can create an account (trigger on auth.users below).
 -- ---------------------------------------------------------------------
 create table if not exists public.admin_users (
-  user_id    uuid primary key references auth.users (id) on delete cascade,
+  email      text primary key,
   role       text not null default 'editor' check (role in ('owner', 'editor')),
+  invited_by text,
   created_at timestamptz not null default now()
 );
+
+-- Upgrade from the first version (admin_users keyed by user_id).
+do $$
+begin
+  if exists (select 1 from information_schema.columns
+             where table_schema = 'public' and table_name = 'admin_users' and column_name = 'user_id') then
+    alter table public.admin_users add column if not exists email text;
+    alter table public.admin_users add column if not exists invited_by text;
+    update public.admin_users a set email = lower(u.email) from auth.users u where u.id = a.user_id;
+    delete from public.admin_users where email is null;
+    drop policy if exists "admin_users: read own" on public.admin_users;
+    alter table public.admin_users drop constraint if exists admin_users_pkey;
+    alter table public.admin_users drop column user_id;
+    alter table public.admin_users add primary key (email);
+  end if;
+end $$;
+
+alter table public.admin_users drop constraint if exists admin_users_email_format;
+alter table public.admin_users add constraint admin_users_email_format
+  check (email = lower(email) and email ~ '^[^@[:space:]]+@[^@[:space:]]+[.][^@[:space:]]+$');
+
+-- Email of the signed-in user, only once their address is confirmed.
+create or replace function public.current_admin_email()
+returns text
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select lower(email) from auth.users where id = auth.uid() and email_confirmed_at is not null;
+$$;
 
 -- SECURITY DEFINER so policies can read admin_users without recursion.
 create or replace function public.admin_role()
@@ -30,7 +66,7 @@ stable
 security definer
 set search_path = public
 as $$
-  select role from public.admin_users where user_id = auth.uid();
+  select role from public.admin_users where email = public.current_admin_email();
 $$;
 
 create or replace function public.is_admin()
@@ -40,7 +76,7 @@ stable
 security definer
 set search_path = public
 as $$
-  select exists (select 1 from public.admin_users where user_id = auth.uid());
+  select exists (select 1 from public.admin_users where email = public.current_admin_email());
 $$;
 
 create or replace function public.is_owner()
@@ -50,13 +86,87 @@ stable
 security definer
 set search_path = public
 as $$
-  select exists (select 1 from public.admin_users where user_id = auth.uid() and role = 'owner');
+  select exists (select 1 from public.admin_users where email = public.current_admin_email() and role = 'owner');
+$$;
+
+-- Normalise the email and remember who added the administrator.
+create or replace function public.admin_users_before()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  new.email := lower(trim(new.email));
+  if tg_op = 'INSERT' then
+    new.invited_by := coalesce(public.current_admin_email(), new.invited_by);
+  end if;
+  return new;
+end $$;
+drop trigger if exists admin_users_before on public.admin_users;
+create trigger admin_users_before before insert or update on public.admin_users
+  for each row execute function public.admin_users_before();
+
+-- There must always be at least one owner (nobody can lock the site out).
+create or replace function public.admin_users_keep_owner()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not exists (select 1 from public.admin_users where role = 'owner') then
+    raise exception 'At least one owner is required.' using errcode = 'P0001', hint = 'last_owner';
+  end if;
+  return null;
+end $$;
+drop trigger if exists admin_users_keep_owner on public.admin_users;
+create trigger admin_users_keep_owner after update or delete on public.admin_users
+  for each statement execute function public.admin_users_keep_owner();
+
+-- Only invited emails can create an account (sign-up stays closed to everyone else).
+create or replace function public.only_invited_signups()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not exists (select 1 from public.admin_users where email = lower(trim(new.email))) then
+    raise exception 'This email address has not been invited.' using errcode = 'P0001', hint = 'not_invited';
+  end if;
+  return new;
+end $$;
+drop trigger if exists only_invited_signups on auth.users;
+create trigger only_invited_signups before insert on auth.users
+  for each row execute function public.only_invited_signups();
+
+-- Team list for the owner: who is invited, who has an active account.
+create or replace function public.admin_team()
+returns table (email text, role text, invited_by text, created_at timestamptz, status text, is_you boolean)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select a.email, a.role, a.invited_by, a.created_at,
+         case when u.email_confirmed_at is not null then 'active'
+              when u.id is not null then 'unconfirmed'
+              else 'invited' end,
+         a.email = public.current_admin_email()
+  from public.admin_users a
+  left join auth.users u on lower(u.email) = a.email
+  where public.is_owner()
+  order by (a.role = 'owner') desc, a.created_at;
 $$;
 
 revoke all on function public.admin_role() from public;
 revoke all on function public.is_admin() from public;
 revoke all on function public.is_owner() from public;
-grant execute on function public.admin_role(), public.is_admin(), public.is_owner() to anon, authenticated;
+revoke all on function public.current_admin_email() from public;
+revoke all on function public.admin_team() from public;
+grant execute on function public.admin_role(), public.is_admin(), public.is_owner(), public.current_admin_email() to anon, authenticated;
+grant execute on function public.admin_team() to authenticated;
 
 -- ---------------------------------------------------------------------
 -- updated_at helper
@@ -134,7 +244,7 @@ create trigger products_touch before update on public.products
 -- ---------------------------------------------------------------------
 create table if not exists public.settings (
   id              smallint primary key default 1 check (id = 1),
-  business_name   text not null default 'VICTORIEN',
+  business_name   text not null default 'CV-EMVORA',
   whatsapp_number text not null default '' check (whatsapp_number ~ '^[0-9 +()-]*$'),
   email           text not null default '',
   phone           text not null default '',
@@ -163,7 +273,7 @@ alter table public.settings    enable row level security;
 -- admin_users: a user can see their own row; only owners manage the list.
 drop policy if exists "admin_users: read own" on public.admin_users;
 create policy "admin_users: read own" on public.admin_users
-  for select to authenticated using (user_id = auth.uid() or public.is_owner());
+  for select to authenticated using (email = public.current_admin_email() or public.is_owner());
 drop policy if exists "admin_users: owner manages" on public.admin_users;
 create policy "admin_users: owner manages" on public.admin_users
   for all to authenticated using (public.is_owner()) with check (public.is_owner());

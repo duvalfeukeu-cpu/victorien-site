@@ -10,6 +10,7 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY, STORAGE_BUCKET } from '../config.js';
 import { friendlyError, StoreError } from './errors.js';
 import { optimizeImage } from './image.js';
 import { slugify } from '../utils.js';
+import { normalizeEmail, checkRole } from './team.js';
 
 const PRODUCT_SELECT = '*, category:categories(id,name,slug,branch,is_service)';
 const PRODUCT_FIELDS = ['name', 'slug', 'description', 'price', 'currency', 'main_image', 'images', 'category_id', 'branch', 'availability', 'featured', 'status'];
@@ -24,6 +25,10 @@ function unwrap({ data, error }) {
 }
 
 export function createSupabaseBackend() {
+  // A password-reset link lands on /admin/#access_token=…&type=recovery.
+  // Read it before the client consumes the hash.
+  let recovery = typeof location !== 'undefined' && /type=recovery/.test(location.hash);
+  const adminUrl = () => `${location.origin}/admin/`;
   const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
   });
@@ -66,12 +71,55 @@ export function createSupabaseBackend() {
     async getRole() {
       const { data: { user } } = await sb.auth.getUser();
       if (!user) return null;
-      const row = unwrap(await sb.from('admin_users').select('role').eq('user_id', user.id).maybeSingle());
-      return row?.role ?? null;
+      // Matched on the confirmed email of the signed-in account (see admin_role() in schema.sql).
+      return unwrap(await sb.rpc('admin_role')) ?? null;
     },
     onAuthChange(cb) {
-      const { data } = sb.auth.onAuthStateChange((_event, session) => cb(session));
+      const { data } = sb.auth.onAuthStateChange((event, session) => {
+        if (event === 'PASSWORD_RECOVERY') recovery = true;
+        cb(session, event);
+      });
       return () => data.subscription.unsubscribe();
+    },
+    /** True when the page was opened from a "forgotten password" email. */
+    isRecovery() { return recovery; },
+    /** Only emails an owner has invited can create an account (checked in the database). */
+    async signUp(email, password) {
+      const { data, error } = await sb.auth.signUp({
+        email: normalizeEmail(email),
+        password,
+        options: { emailRedirectTo: adminUrl() },
+      });
+      if (error) throw friendlyError(error);
+      // With "Confirm email" on, there is no session until the link is clicked.
+      return { needsConfirmation: !data.session };
+    },
+    async resetPassword(email) {
+      const { error } = await sb.auth.resetPasswordForEmail(normalizeEmail(email), { redirectTo: adminUrl() });
+      if (error) throw friendlyError(error);
+    },
+    async updatePassword(password) {
+      const { error } = await sb.auth.updateUser({ password });
+      if (error) throw friendlyError(error);
+      recovery = false;
+      if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    },
+
+    /* ---------- team (owners only, enforced by RLS) ---------- */
+    async listTeam() {
+      return unwrap(await sb.rpc('admin_team'));
+    },
+    async addAdmin(email, role) {
+      const { error } = await sb.from('admin_users').insert({ email: normalizeEmail(email), role: checkRole(role) });
+      if (error?.code === '23505') throw new StoreError('Cette adresse fait déjà partie de l’équipe.', 'duplicate');
+      if (error?.code === '23514') throw new StoreError('Adresse e-mail invalide.', 'invalid_email');
+      if (error) throw friendlyError(error);
+    },
+    async updateAdminRole(email, role) {
+      unwrap(await sb.from('admin_users').update({ role: checkRole(role) }).eq('email', email).select('email').single());
+    },
+    async removeAdmin(email) {
+      unwrap(await sb.from('admin_users').delete().eq('email', email).select('email').single());
     },
 
     /* ---------- products ---------- */
@@ -122,7 +170,7 @@ export function createSupabaseBackend() {
     async deleteCategory(id) {
       const { count, error } = await sb.from('products').select('id', { count: 'exact', head: true }).eq('category_id', id);
       if (error) throw friendlyError(error);
-      if (count) throw new StoreError(`This category still contains ${count} product(s). Move or delete them first.`, 'in_use');
+      if (count) throw new StoreError(`Cette catégorie contient encore ${count} produit(s). Déplacez-les ou supprimez-les d'abord.`, 'in_use');
       unwrap(await sb.from('categories').delete().eq('id', id));
     },
 
