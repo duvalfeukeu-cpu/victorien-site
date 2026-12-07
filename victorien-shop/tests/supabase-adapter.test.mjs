@@ -7,7 +7,8 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'vite';
 
-process.env.VITE_SUPABASE_URL = 'https://demo-project.supabase.co';
+// A path pasted after the project address (a common mistake) must be ignored.
+process.env.VITE_SUPABASE_URL = 'https://demo-project.supabase.co/rest/v1/';
 process.env.VITE_SUPABASE_ANON_KEY = 'test-anon-key';
 
 const calls = [];
@@ -136,6 +137,18 @@ assert.equal(last().url.pathname, '/auth/v1/recover');
 assert.equal(last().body.email, 'soeur@example.com');
 assert.equal(last().url.searchParams.get('redirect_to'), 'https://site.test/admin/');
 ok('sign-up (invited only, confirmation link back to /admin/) and password reset');
+
+// Configuration safety
+const { projectOrigin, isSecretKey } = await vite.ssrLoadModule('/src/lib/config.js');
+assert.equal(projectOrigin('https://abc.supabase.co/rest/v1/'), 'https://abc.supabase.co');
+assert.equal(projectOrigin('abc.supabase.co'), 'https://abc.supabase.co');
+assert.equal(projectOrigin(''), '');
+const jwt = (role) => `x.${Buffer.from(JSON.stringify({ role })).toString('base64url')}.y`;
+assert.equal(isSecretKey('sb_secret_abc'), true);
+assert.equal(isSecretKey(jwt('service_role')), true);
+assert.equal(isSecretKey('sb_publishable_abc'), false);
+assert.equal(isSecretKey(jwt('anon')), false);
+ok('config: project URL reduced to its origin; secret keys are refused in the browser');
 
 await vite.close();
 console.log(`\n${passed} Supabase adapter checks passed.`);

@@ -162,7 +162,7 @@ Le référencement prépare l'indexation mais ne garantit ni délai ni position.
 ## 7. Tests
 
 ```bash
-npm run test:unit                         # requêtes envoyées à Supabase (sans serveur), équipe, inscription : 10 vérifications
+npm run test:unit                         # requêtes envoyées à Supabase (sans serveur), équipe, inscription : 11 vérifications
 npm run build && npm run preview &        # serveur sur :4173
 npm run test:e2e                          # Playwright : 4 appareils, menu, catalogue, admin, équipe, WhatsApp (19)
 npm run test:edge                         # Edge Function SEO (serveur :4173 requis)

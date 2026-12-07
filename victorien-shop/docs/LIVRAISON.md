@@ -97,7 +97,7 @@ Seules les adresses ajoutées dans Équipe peuvent créer un compte : ce contrô
 | Accessibilité WCAG 2.1 AA (toutes les pages et l'admin, mobile et ordinateur) | aucun problème |
 | Sécurité de la base (Row Level Security, équipe, inscription sur invitation, dernier propriétaire) | 61/61 |
 | Mise à jour d'une base existante (ancienne table des administrateurs) | conversion vérifiée |
-| Requêtes envoyées à Supabase (équipe, inscription, mot de passe oublié) | 10/10 |
+| Requêtes envoyées à Supabase (équipe, inscription, mot de passe oublié, configuration) | 11/11 |
 | Export / import du mode démo | 6/6 |
 | Edge Function SEO (Node et Deno) | OK |
 
