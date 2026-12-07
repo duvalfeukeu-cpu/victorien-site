@@ -340,7 +340,7 @@
   background: var(--paper);
   display: grid; gap: var(--sp-3); justify-items: center;
 }
-.empty-state h3 { font-size: 1.35rem; }
+.empty-state h2, .empty-state h3 { font-size: 1.35rem; }
 .empty-state p { color: var(--muted); max-width: 46ch; }
 .skeleton-card { border-radius: var(--radius); overflow: hidden; background: var(--paper); }
 .skeleton-card .sk-media { aspect-ratio: 4/5; }

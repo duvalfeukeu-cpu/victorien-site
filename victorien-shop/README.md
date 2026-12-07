@@ -1,5 +1,7 @@
 # VICTORIEN — site web
 
+> **Mise en ligne :** suivre [`docs/LIVRAISON.md`](docs/LIVRAISON.md). **Guide pour Victorien :** [`docs/GUIDE-ADMIN.md`](docs/GUIDE-ADMIN.md).
+
 Site public **en anglais** réunissant deux univers, **Lifestyle & Shop** et **Agriculture**, avec un catalogue dynamique, un espace administrateur sécurisé (`/admin`) et des commandes par **WhatsApp** (pas de paiement en ligne).
 
 > *Crafted with care. Grown with purpose.*
@@ -90,6 +92,8 @@ Copier `.env.example` en `.env` pour se connecter à Supabase en local.
 6. **Netlify › Site configuration › Environment variables** : ajouter
    `VITE_SUPABASE_URL` et `VITE_SUPABASE_ANON_KEY`, puis relancer un déploiement.
 7. Se connecter sur `/admin`, puis renseigner **Settings** (numéro WhatsApp, e-mail, ville, réseaux sociaux).
+
+Sans Supabase, le numéro WhatsApp peut être défini dans Netlify avec la variable `VITE_DEFAULT_WHATSAPP` (puis redéployer).
 
 **Sécurité**
 - La clé `anon` est publique par conception. Toutes les écritures sont contrôlées dans la base par la RLS (`schema.sql`).

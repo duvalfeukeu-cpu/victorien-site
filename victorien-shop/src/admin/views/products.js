@@ -53,7 +53,7 @@ export async function renderProducts(view, ctx) {
           <button class="btn btn-sm btn-text-danger" data-act="delete">Delete</button>
         </div>
       </article>`;
-    }).join('') : `<div class="empty-state"><h3>No products found</h3><p>Change the filters or add a new product.</p><a class="btn btn-primary" href="#/products/new">Add Product</a></div>`;
+    }).join('') : `<div class="empty-state"><h2>No products found</h2><p>Change the filters or add a new product.</p><a class="btn btn-primary" href="#/products/new">Add Product</a></div>`;
   }
 
   view.querySelector('#ps').addEventListener('input', debounce((e) => { state.search = e.target.value; draw(); }, 150));
