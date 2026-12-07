@@ -30,7 +30,15 @@ function rewrite(url) {
 }
 
 function cleanUrls() {
-  const middleware = (req, _res, next) => {
+  // Sections are folders: /admin -> /admin/ (Netlify does the same), so both addresses work.
+  const sections = new Set(['admin', 'lifestyle', 'agriculture', 'catalog', 'about', 'contact', 'privacy']);
+  const middleware = (req, res, next) => {
+    const [path, query] = req.url.split('?');
+    if (sections.has(path.slice(1))) {
+      res.statusCode = 301;
+      res.setHeader('Location', `${path}/${query ? `?${query}` : ''}`);
+      return res.end();
+    }
     req.url = rewrite(req.url);
     next();
   };
