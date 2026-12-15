@@ -62,7 +62,7 @@ victorien-shop/
 │   ├── assets/images/      photos optimisées, rangées par univers et catégorie ; brand/ : logo et emblème
 │   └── data/seed.json      catalogue de départ (source unique pour le seed SQL)
 ├── assets-src/             photos originales (non publiées), pour refaire les recadrages
-├── supabase/               schema.sql, seed.sql, make-owner.sql, tests RLS
+├── supabase/               schema.sql, seed.sql, make-owner.sql, update-cv-emvora.sql, tests RLS
 ├── netlify/edge-functions/seo.js
 ├── scripts/                images, SEO (sitemap/robots), seed SQL, tests RLS
 └── tests/                  tests end-to-end Playwright et test de l'Edge Function
@@ -105,7 +105,11 @@ Rôles : **Propriétaire** (`owner`) gère tout, y compris l'équipe ; **Éditeu
 
 Le service d'e-mail intégré de Supabase n'envoie que quelques e-mails par heure. C'est suffisant pour une petite équipe ; au-delà, configurer un SMTP dans **Authentication › Emails**.
 
-**Mise à jour d'un projet déjà installé** : relancer `supabase/schema.sql`. L'ancienne table `admin_users` (par identifiant) est convertie automatiquement en liste d'adresses e-mail ; les droits existants sont conservés.
+**Mise à jour d'un projet installé avec la première version (VICTORIEN)** :
+1. relancer le **nouveau** `supabase/schema.sql` : l'ancienne table `admin_users` (par identifiant) est convertie en liste d'adresses e-mail, les droits existants sont conservés ;
+2. exécuter `supabase/update-cv-emvora.sql` : les catégories et produits de départ passent en français (CV-EMVORA), les deux nouvelles catégories sont ajoutées et le nom VICTORIEN devient CV-EMVORA. Ce qui a déjà été modifié dans l'admin n'est pas touché.
+
+Vérifié sur PostgreSQL : une base de la première version mise à jour ainsi est identique à une installation neuve.
 
 Sans Supabase, le numéro WhatsApp peut être défini dans Netlify avec la variable `VITE_DEFAULT_WHATSAPP` (puis redéployer).
 
