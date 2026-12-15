@@ -12,6 +12,9 @@ export function friendlyError(err) {
   if (err instanceof StoreError) return err;
   const code = err.code || '';
   const msg = err.message || String(err);
+  if (code === 'email_address_not_authorized' || /email address .*not authorized/i.test(msg)) {
+    return new StoreError("Supabase n'a pas pu envoyer l'e-mail : sans service d'envoi configuré, il n'écrit qu'aux membres du compte Supabase. Le propriétaire doit configurer l'envoi d'e-mails (SMTP) dans Supabase : voir le guide de mise en ligne.", 'email_not_authorized');
+  }
   if (/database error saving new user|has not been invited/i.test(msg)) {
     return new StoreError("Cette adresse n'a pas été invitée. Demandez au propriétaire du site de l'ajouter dans Équipe, puis réessayez.", 'not_invited');
   }
@@ -19,7 +22,7 @@ export function friendlyError(err) {
     return new StoreError('Il doit toujours rester au moins un propriétaire.', 'last_owner');
   }
   if (/user already registered|already been registered/i.test(msg)) {
-    return new StoreError('Un compte existe déjà pour cette adresse. Connectez-vous, ou utilisez « Mot de passe oublié ».', 'exists');
+    return new StoreError('Un compte existe déjà pour cette adresse. Connectez-vous, ou utilisez « Première connexion ou mot de passe oublié ? ».', 'exists');
   }
   if (/email not confirmed/i.test(msg)) {
     return new StoreError("Votre adresse n'est pas encore confirmée : ouvrez le lien reçu par e-mail, puis connectez-vous.", 'unconfirmed');

@@ -124,10 +124,7 @@ export function createLocalBackend() {
     },
     onAuthChange() { return () => {}; },
     isRecovery() { return false; },
-    async signUp() {
-      throw new StoreError("En mode démo, il n'y a pas de vrais comptes : cliquez simplement sur « Se connecter ».", 'demo');
-    },
-    async resetPassword() {
+    async sendLoginLink() {
       throw new StoreError("En mode démo, il n'y a pas de mot de passe : cliquez simplement sur « Se connecter ».", 'demo');
     },
     async updatePassword() { /* nothing to change in demo mode */ },

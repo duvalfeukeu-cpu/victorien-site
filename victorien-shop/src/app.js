@@ -3,6 +3,11 @@ import { $, $$, esc, safeUrl, toast } from './lib/utils.js';
 import { waUrl, GENERAL_MESSAGES } from './lib/whatsapp.js';
 import { icons } from './lib/icons.js';
 
+// A sign-in e-mail link that lands on a public page (Supabase "Site URL") belongs to the admin.
+if (/access_token=.*type=(magiclink|signup|recovery|invite)|error_code=/.test(location.hash)) {
+  location.replace(`/admin/${location.hash}`);
+}
+
 function initNav() {
   const page = document.body.dataset.page;
   $$('[data-nav]').forEach((a) => {

@@ -40,18 +40,23 @@ const BRAND = `<span class="login-brand"><img src="/assets/images/brand/cv-emvor
 async function boot() {
   try {
     ctx.api = await backend();
-    if (!boot.listening) {
-      boot.listening = true;
-      // A "forgotten password" link signs the person in: ask for a new password first.
-      ctx.api.onAuthChange((_session, event) => { if (event === 'PASSWORD_RECOVERY') renderNewPassword(); });
+    // An expired or already used e-mail link comes back as #error=…&error_code=otp_expired.
+    if (/error_code=/.test(location.hash)) {
+      history.replaceState(null, '', location.pathname);
+      return renderLogin('link', { error: 'Ce lien n’est plus valable : il a expiré ou a déjà été utilisé. Demandez-en un nouveau ci-dessous.' });
     }
     const session = await ctx.api.getSession();
-    if (session && ctx.api.isRecovery()) return renderNewPassword();
     if (!session) return renderLogin();
+    // The role comes from the database (admin_users). No role = not (or no longer) in the team.
     ctx.role = await ctx.api.getRole();
     // An expired or deleted sign-in is dropped by getRole(): ask to sign in again.
     if (!ctx.role && !(await ctx.api.getSession())) return renderLogin('signin', { info: 'Votre session a expiré. Reconnectez-vous.' });
-    if (!ctx.role) return renderDenied(session.user?.email);
+    if (!ctx.role) {
+      await ctx.api.signOut();
+      return renderLogin('signin', { error: 'Cette adresse n’a pas (ou plus) accès à l’administration. Seul le propriétaire du site peut vous ajouter dans Équipe.' });
+    }
+    // Opened from the e-mail link (first sign-in or forgotten password): choose a password first.
+    if (ctx.api.isRecovery()) return renderNewPassword();
     ctx.email = session.user?.email || '';
     await ctx.reload();
     renderShell();
@@ -76,27 +81,23 @@ function checkNewPassword(f) {
 }
 
 /**
- * Sign-in screen with three modes: sign in, create an account (invited
- * administrators only, checked by the database) and forgotten password.
+ * Sign-in screen. There is no "create an account" button: the owner first adds the person's
+ * e-mail in Équipe; that person then asks for an e-mail link (mode "link") to choose a password.
+ * The database refuses any account for an e-mail that is not in the team.
  */
 function renderLogin(mode = 'signin', { error = '', info = '', email = '' } = {}) {
   const demo = !isSupabaseConfigured;
   if (demo) mode = 'signin';
   const titles = {
     signin: ['Connexion', 'Gérez les produits, les catégories, l’équipe et les réglages du site.'],
-    signup: ['Créer mon compte', 'Réservé aux personnes que le propriétaire a ajoutées dans Équipe. Utilisez la même adresse e-mail.'],
-    forgot: ['Mot de passe oublié', 'Indiquez votre adresse : vous recevrez un lien pour choisir un nouveau mot de passe.'],
+    link: ['Première connexion ou mot de passe oublié', 'Indiquez l’adresse e-mail que le propriétaire a ajoutée dans Équipe. Vous recevrez un lien pour choisir votre mot de passe.'],
   };
   const [title, lead] = titles[mode];
-  const submitLabel = demo ? 'Entrer en mode démo' : { signin: 'Se connecter', signup: 'Créer mon compte', forgot: 'Envoyer le lien' }[mode];
+  const submitLabel = demo ? 'Entrer en mode démo' : { signin: 'Se connecter', link: 'Recevoir le lien par e-mail' }[mode];
   root.innerHTML = `
     <main class="login-wrap">
       <form class="login-card" data-login novalidate>
         ${BRAND}
-        ${demo ? '' : `<div class="login-tabs" role="group" aria-label="Type de connexion">
-          <button type="button" class="${mode === 'signin' ? 'is-active' : ''}" data-mode="signin" ${mode === 'signin' ? 'aria-pressed="true"' : 'aria-pressed="false"'}>Se connecter</button>
-          <button type="button" class="${mode === 'signup' ? 'is-active' : ''}" data-mode="signup" ${mode === 'signup' ? 'aria-pressed="true"' : 'aria-pressed="false"'}>Créer mon compte</button>
-        </div>`}
         <div><h1>${title}</h1><p class="product-note">${lead}</p></div>
         ${demo ? `<p class="notice notice--warn"><strong>Mode démo.</strong> Supabase n’est pas encore connecté : les modifications sont enregistrées dans ce navigateur uniquement et ne sont pas visibles des visiteurs. Voir README › Supabase pour passer en ligne.</p>` : ''}
         ${error ? `<p class="notice notice--error" role="alert">${esc(error)}</p>` : ''}
@@ -104,10 +105,10 @@ function renderLogin(mode = 'signin', { error = '', info = '', email = '' } = {}
         ${demo ? '' : `
         <div class="field"><label for="email">Adresse e-mail</label><input class="input" id="email" name="email" type="email" autocomplete="username" value="${esc(email)}" required /></div>
         ${mode === 'signin' ? `<div class="field"><label for="password">Mot de passe</label><input class="input" id="password" name="password" type="password" autocomplete="current-password" required /></div>` : ''}
-        ${mode === 'signup' ? passwordFields('new-password') : ''}`}
+`}
         <button class="btn btn-primary btn-block" type="submit">${submitLabel}</button>
         ${demo ? '' : mode === 'signin'
-          ? '<button type="button" class="btn-link" data-mode="forgot">Mot de passe oublié ?</button>'
+          ? '<button type="button" class="btn-link" data-mode="link">Première connexion ou mot de passe oublié ?</button>'
           : '<button type="button" class="btn-link" data-mode="signin">← Retour à la connexion</button>'}
         <a class="link-arrow" href="/">← Retour au site</a>
       </form>
@@ -127,16 +128,10 @@ function renderLogin(mode = 'signin', { error = '', info = '', email = '' } = {}
     const mail = String(f.get('email') || '').trim();
     try {
       if (!demo && !mail) throw new Error('Indiquez votre adresse e-mail.');
-      if (mode === 'forgot') {
-        await ctx.api.resetPassword(mail);
-        return renderLogin('signin', { email: mail, info: 'Si un compte existe pour cette adresse, un e-mail vient de vous être envoyé. Ouvrez le lien qu’il contient pour choisir un nouveau mot de passe.' });
-      }
-      if (mode === 'signup') {
-        const { needsConfirmation } = await ctx.api.signUp(mail, checkNewPassword(f));
-        if (needsConfirmation) {
-          return renderLogin('signin', { email: mail, info: 'Compte créé. Ouvrez l’e-mail de confirmation que vous venez de recevoir et cliquez sur le lien : vous arriverez directement dans l’administration.' });
-        }
-        return boot();
+      if (mode === 'link') {
+        await ctx.api.sendLoginLink(mail);
+        // Same answer whether or not the address is in the team (nothing to learn by trying).
+        return renderLogin('signin', { email: mail, info: 'Si cette adresse fait partie de l’équipe, un e-mail vient de vous être envoyé. Ouvrez le lien qu’il contient pour choisir votre mot de passe (pensez à regarder dans les courriers indésirables).' });
       }
       if (!demo && !f.get('password')) throw new Error('Indiquez votre mot de passe.');
       await ctx.api.signIn(mail, String(f.get('password') || ''));
@@ -171,17 +166,6 @@ function renderNewPassword(error = '') {
       renderNewPassword(friendlyError(err).message);
     }
   });
-}
-
-function renderDenied(email) {
-  root.innerHTML = `
-    <main class="login-wrap"><div class="login-card">
-      ${BRAND}
-      <h1>Accès refusé</h1>
-      <p class="notice notice--error">Le compte ${esc(email || '')} n’a pas (ou plus) accès à l’administration. Demandez au propriétaire du site de vous ajouter dans Équipe.</p>
-      <button class="btn btn-primary" data-signout>Se déconnecter</button>
-    </div></main>`;
-  root.querySelector('[data-signout]').addEventListener('click', signOut);
 }
 
 async function signOut() {

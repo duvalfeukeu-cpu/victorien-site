@@ -90,20 +90,22 @@ Copier `.env.example` en `.env` pour se connecter à Supabase en local.
 2. **SQL Editor** : exécuter `supabase/schema.sql`, puis `supabase/seed.sql`. Les deux scripts peuvent être relancés sans risque.
 3. **SQL Editor** : ouvrir `supabase/make-owner.sql`, remplacer l'e-mail par celui du premier propriétaire, puis exécuter.
 4. **Authentication › Sign In / Providers › Email** : laisser *Allow new users to sign up* **activé** et *Confirm email* **activé**.
-   L'inscription reste fermée au public : un déclencheur en base (`only_invited_signups`) refuse toute adresse qui n'a pas été ajoutée dans l'équipe.
+   Il n'y a pas de bouton « Créer un compte » sur le site, et l'inscription reste fermée au public : un déclencheur en base (`only_invited_signups`) refuse toute adresse qui n'a pas été ajoutée dans l'équipe, même par l'API. (*Allow new users to sign up* doit rester activé pour que le lien de première connexion puisse créer le compte d'une personne invitée.)
 5. **Authentication › URL Configuration** :
    - *Site URL* : l'adresse du site, ex. `https://cv-emvora.netlify.app` ;
    - *Redirect URLs* : ajouter `https://<adresse-du-site>/admin/` (et `http://localhost:5173/admin/` pour travailler en local).
-   Les liens de confirmation et de mot de passe oublié ramènent sur cette page.
+   Les liens « première connexion ou mot de passe oublié » ramènent sur cette page.
+6. bis. **Envoi des e-mails (obligatoire pour l'équipe)** : sans configuration, Supabase n'envoie des e-mails **qu'aux membres du compte Supabase** (et 2 par heure). Pour que Victorien et sa sœur reçoivent leur lien, configurer un service d'envoi : **Authentication › Emails › SMTP Settings** (par exemple Brevo ou Resend, offre gratuite suffisante). Le site affiche un message explicite si ce n'est pas fait.
 6. **Project Settings › API** : copier l'URL du projet et la clé `anon public`.
 7. **Netlify › Site configuration › Environment variables** : ajouter
    `VITE_SUPABASE_URL` et `VITE_SUPABASE_ANON_KEY`, puis relancer un déploiement.
-8. Le propriétaire ouvre `/admin/`, choisit **Créer mon compte** avec son adresse, confirme l'e-mail reçu, puis renseigne **Réglages** (numéro WhatsApp, e-mail, ville, réseaux sociaux).
-9. Les autres administrateurs (par exemple la sœur) sont ajoutés depuis l'admin : **Équipe › Ajouter un administrateur**. Chacun crée ensuite son compte de la même façon.
+8. Le propriétaire ouvre `/admin/`, clique sur **Première connexion ou mot de passe oublié ?**, ouvre le lien reçu, choisit son mot de passe, puis renseigne **Réglages** (numéro WhatsApp, e-mail, ville, réseaux sociaux).
+9. Les autres administrateurs (par exemple la sœur) sont ajoutés depuis l'admin : **Équipe › Ajouter un administrateur**. Chacun fait ensuite sa première connexion de la même façon.
+10. **Retirer** quelqu'un dans Équipe supprime aussi son compte : son mot de passe ne fonctionne plus.
 
 Rôles : **Propriétaire** (`owner`) gère tout, y compris l'équipe ; **Éditeur** (`editor`) gère seulement les produits. Il reste toujours au moins un propriétaire (contrôlé en base).
 
-Le service d'e-mail intégré de Supabase n'envoie que quelques e-mails par heure. C'est suffisant pour une petite équipe ; au-delà, configurer un SMTP dans **Authentication › Emails**.
+Après une mise à jour du site qui touche `supabase/schema.sql`, relancer ce fichier dans **SQL Editor** (sans risque, les données sont conservées).
 
 **Mise à jour d'un projet installé avec la première version (VICTORIEN)** :
 1. relancer le **nouveau** `supabase/schema.sql` : l'ancienne table `admin_users` (par identifiant) est convertie en liste d'adresses e-mail, les droits existants sont conservés ;
@@ -166,13 +168,14 @@ Le référencement prépare l'indexation mais ne garantit ni délai ni position.
 ## 7. Tests
 
 ```bash
-npm run test:unit                         # requêtes envoyées à Supabase (sans serveur), équipe, inscription, session expirée : 12 vérifications
+npm run test:unit                         # requêtes envoyées à Supabase (sans serveur), équipe, lien de première connexion, session expirée : 13 vérifications
 npm run build && npm run preview &        # serveur sur :4173
 npm run test:e2e                          # Playwright : 4 appareils, 2 produits par ligne sur téléphone, menu, catalogue, admin, équipe, WhatsApp (20)
+npm run test:auth                         # connexion admin avec Supabase simulé : pas d'inscription publique, lien e-mail, personne retirée refusée (8)
 npm run test:edge                         # Edge Function SEO (serveur :4173 requis)
 npm run test:a11y                         # accessibilité axe-core (WCAG 2.1 AA), toutes les pages et l'admin, mobile et ordinateur
 npm run test:export                       # mode démo : export, publication par le script, import dans l'admin (6)
-PGHOST=… PGPORT=… PGUSER=postgres npm run test:rls   # 61 tests RLS sur PostgreSQL local (dont équipe et inscription sur invitation)
+PGHOST=… PGPORT=… PGUSER=postgres npm run test:rls   # 66 tests RLS sur PostgreSQL local (dont équipe, inscription sur invitation, compte supprimé au retrait)
 ```
 
 Audit Lighthouse (mobile, réseau lent simulé), avec l'Edge Function appliquée comme sur Netlify : performance 88 à 99 selon les pages, accessibilité, bonnes pratiques et SEO à 100, aucun décalage de mise en page (CLS 0).

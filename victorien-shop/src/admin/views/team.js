@@ -13,8 +13,9 @@ const adminLink = () => `${location.origin}/admin/`;
 function inviteMessage(email) {
   return `Bonjour, je t'ai ajouté(e) comme administrateur du site CV-EMVORA.\n`
     + `1. Ouvre ${adminLink()}\n`
-    + `2. Choisis « Créer mon compte » avec l'adresse ${email} et un mot de passe.\n`
-    + `3. Clique sur le lien de confirmation reçu par e-mail.`;
+    + `2. Clique sur « Première connexion ou mot de passe oublié ? » et indique l'adresse ${email}.\n`
+    + `3. Ouvre le lien reçu par e-mail et choisis ton mot de passe.\n`
+    + `Ensuite, tu te connectes avec cette adresse et ce mot de passe.`;
 }
 
 /** Owners only (also enforced by the database): add, change and remove administrators. */
@@ -91,8 +92,8 @@ export async function renderTeam(view, ctx) {
         <h2>Prochaine étape pour ${esc(email)}</h2>
         <ol>
           <li>Ouvrir <strong>${esc(adminLink())}</strong></li>
-          <li>Choisir <strong>Créer mon compte</strong> avec cette adresse et un mot de passe.</li>
-          <li>Cliquer sur le lien de confirmation reçu par e-mail.</li>
+          <li>Cliquer sur <strong>Première connexion ou mot de passe oublié ?</strong> et indiquer cette adresse.</li>
+          <li>Ouvrir le lien reçu par e-mail et choisir son mot de passe.</li>
         </ol>
         <div class="toolbar-row">
           <a class="btn btn-primary btn-sm" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Envoyer les instructions sur WhatsApp ↗</a>

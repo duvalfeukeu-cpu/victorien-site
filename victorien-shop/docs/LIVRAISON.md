@@ -68,17 +68,18 @@ Suivre `README.md` › section 4. En résumé :
 1. Exécuter `schema.sql`, puis `seed.sql`, puis `make-owner.sql` avec l'e-mail du propriétaire.
 2. Dans Supabase › Authentication :
    - laisser **les inscriptions activées** et **la confirmation de l'e-mail activée** ;
-   - renseigner **Site URL** et **Redirect URLs** (`https://<site>/admin/`).
+   - renseigner **Site URL** et **Redirect URLs** (`https://<site>/admin/`) ;
+   - configurer l'envoi d'e-mails (**Emails › SMTP Settings**, ex. Brevo ou Resend) : sans cela, Supabase n'écrit qu'aux membres du compte Supabase.
 3. Ajouter `VITE_SUPABASE_URL` et `VITE_SUPABASE_ANON_KEY` dans Netlify, puis redéployer.
-4. Le propriétaire ouvre `/admin/`, choisit **Créer mon compte** et confirme l'e-mail reçu.
-5. Il ajoute sa sœur dans **Équipe** (rôle *Propriétaire* ou *Éditeur*), puis lui envoie les instructions par WhatsApp en un clic. Elle crée son compte de la même façon.
+4. Le propriétaire ouvre `/admin/`, clique sur **Première connexion ou mot de passe oublié ?**, ouvre le lien reçu et choisit son mot de passe.
+5. Il ajoute sa sœur dans **Équipe** (rôle *Propriétaire* ou *Éditeur*), puis lui envoie les instructions par WhatsApp en un clic. Elle fait sa première connexion de la même façon.
 
-Seules les adresses ajoutées dans Équipe peuvent créer un compte : ce contrôle est fait dans la base de données.
+Il n'y a pas de bouton « Créer un compte » : seules les adresses ajoutées dans Équipe peuvent entrer (contrôle fait dans la base de données). Retirer quelqu'un supprime son compte.
 
 À tester une fois en place :
-- créer les deux comptes ;
+- faire la première connexion des deux comptes ;
 - créer un produit avec une photo, le publier, le voir sur le site, puis le supprimer ;
-- essayer **Mot de passe oublié**.
+- retirer puis rajouter un compte de test, et vérifier que l'ancien mot de passe est refusé.
 
 **Ne jamais** mettre la clé `service_role` de Supabase dans Netlify ou dans le code.
 
@@ -95,10 +96,12 @@ Seules les adresses ajoutées dans Équipe peuvent créer un compte : ce contrô
 |---|---|
 | Parcours complets (4 appareils, 2 produits par ligne sur téléphone, menu, catalogue, admin, équipe, WhatsApp) | 20/20 |
 | Accessibilité WCAG 2.1 AA (toutes les pages et l'admin, mobile et ordinateur) | aucun problème |
-| Sécurité de la base (Row Level Security, équipe, inscription sur invitation, dernier propriétaire) | 61/61 |
+| Sécurité de la base (Row Level Security, équipe, inscription sur invitation, dernier propriétaire, compte supprimé au retrait) | 66/66 |
+| Connexion admin (pas d'inscription publique, lien e-mail, personne retirée refusée) | 8/8 |
 | Mise à jour d'une base existante (ancienne table des administrateurs) | conversion vérifiée |
-| Requêtes envoyées à Supabase (équipe, inscription, mot de passe oublié, session expirée, configuration) | 12/12 |
+| Requêtes envoyées à Supabase (équipe, lien de première connexion, session expirée, configuration) | 13/13 |
 | Export / import du mode démo | 6/6 |
 | Edge Function SEO (Node et Deno) | OK |
+| Essai d'injection de code (noms de produits, catégories, réglages) | rien ne s'exécute |
 
 Non testé faute de projet Supabase : la vraie connexion, l'envoi réel des e-mails de confirmation et l'envoi réel de photos (option B).

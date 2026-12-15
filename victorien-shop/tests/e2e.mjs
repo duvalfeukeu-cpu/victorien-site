@@ -222,7 +222,7 @@ ok('phones (320, 360, 412 px): two products per row with compact buttons');
   await page.selectOption('#t-role', 'owner');
   await page.click('[data-invite] button[type="submit"]');
   await page.waitForSelector('.item[data-email="soeur@example.com"]');
-  assert.match(await page.locator('[data-invite-help]').textContent(), /Créer mon compte/);
+  assert.match(await page.locator('[data-invite-help]').textContent(), /Première connexion ou mot de passe oublié/);
   await page.fill('#t-email', 'soeur@example.com');
   await page.click('[data-invite] button[type="submit"]');
   await page.waitForSelector('.toast.is-visible');

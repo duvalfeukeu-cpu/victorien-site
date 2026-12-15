@@ -9,16 +9,23 @@ Adresse : **`https://<adresse-du-site>/admin/`**
 
 - **Se connecter** : saisir l'e-mail et le mot de passe, puis **Se connecter**.
 - **Déconnexion** (en haut à droite) : à faire surtout sur un ordinateur partagé.
-- **Mot de passe oublié ?** : saisir son adresse, ouvrir l'e-mail reçu et cliquer sur le lien. On arrive sur l'écran **Nouveau mot de passe**.
+- **Première connexion ou mot de passe oublié ?** : saisir son adresse, ouvrir l'e-mail reçu et cliquer sur le lien. On arrive sur l'écran **Nouveau mot de passe**.
+- L'œil dans le champ mot de passe affiche ou masque ce qui est tapé.
 - Si un bandeau jaune **Mode démo** s'affiche, le site n'est pas encore relié à sa base de données. Vos modifications restent alors dans ce navigateur (voir la section 7).
 
 ### Première connexion d'une personne ajoutée à l'équipe
+Il n'y a pas de bouton « Créer un compte » : c'est le propriétaire qui ajoute d'abord l'adresse dans **Équipe**.
 1. Ouvrir `https://<adresse-du-site>/admin/`.
-2. Choisir l'onglet **Créer mon compte**.
-3. Saisir **la même adresse e-mail** que celle ajoutée par le propriétaire, puis choisir un mot de passe (8 caractères minimum).
-4. Ouvrir l'e-mail de confirmation et cliquer sur le lien. On arrive directement dans l'administration.
+2. Cliquer sur **Première connexion ou mot de passe oublié ?**.
+3. Saisir **la même adresse e-mail** que celle ajoutée par le propriétaire, puis **Recevoir le lien par e-mail**.
+4. Ouvrir l'e-mail (regarder aussi dans les courriers indésirables) et cliquer sur le lien.
+5. Choisir son mot de passe (8 caractères minimum). On arrive dans l'administration.
+6. Les fois suivantes : **Se connecter** avec l'adresse et ce mot de passe.
 
-Une adresse qui n'a pas été ajoutée dans **Équipe** ne peut pas créer de compte.
+Une adresse qui n'a pas été ajoutée dans **Équipe** ne reçoit rien et ne peut pas entrer.
+
+### Retirer quelqu'un
+Dans **Équipe**, **Retirer** : la personne perd l'accès tout de suite et son compte est supprimé. Même avec le bon mot de passe, elle ne peut plus se connecter. Si on l'ajoute de nouveau plus tard, elle refait la « première connexion ».
 
 ## 2. Tableau de bord
 

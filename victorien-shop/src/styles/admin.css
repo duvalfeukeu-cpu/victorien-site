@@ -16,10 +16,7 @@ html:has(.admin-shell) { scroll-padding: 72px 0 150px; }
 .login-card .brand-name { font-size: 1.5rem; }
 .login-brand { display: flex; align-items: center; gap: 0.7rem; }
 .login-brand img { width: 48px; height: 48px; border-radius: 12px; }
-.login-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 999px; background: var(--ivory); border: 1px solid var(--line); }
-.login-tabs button { min-height: 42px; border: 0; border-radius: 999px; background: transparent; font: inherit; font-size: 0.88rem; font-weight: 600; color: var(--muted); cursor: pointer; }
-.login-tabs button.is-active { background: var(--forest); color: var(--ivory); }
-.login-tabs button:focus-visible, .btn-link:focus-visible { outline: 2px solid var(--forest); outline-offset: 2px; }
+.btn-link:focus-visible { outline: 2px solid var(--forest); outline-offset: 2px; }
 .login-card .link-arrow { justify-self: start; }
 .btn-link { justify-self: center; background: none; border: 0; padding: 0.4rem; font: inherit; font-size: var(--fs-sm); font-weight: 600; color: var(--forest); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; min-height: 40px; }
 .login-card h1 { font-size: 1.6rem; }

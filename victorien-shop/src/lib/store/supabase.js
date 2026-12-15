@@ -28,9 +28,9 @@ function unwrap({ data, error }) {
 }
 
 export function createSupabaseBackend() {
-  // A password-reset link lands on /admin/#access_token=…&type=recovery.
-  // Read it before the client consumes the hash.
-  let recovery = typeof location !== 'undefined' && /type=recovery/.test(location.hash);
+  // The e-mail link (first sign-in or forgotten password) lands on /admin/#access_token=…&type=…
+  // Read it before the client consumes the hash: the person then chooses a password.
+  let recovery = typeof location !== 'undefined' && /type=(recovery|magiclink|signup|invite)/.test(location.hash);
   const adminUrl = () => `${location.origin}/admin/`;
   const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
@@ -103,22 +103,23 @@ export function createSupabaseBackend() {
       });
       return () => data.subscription.unsubscribe();
     },
-    /** True when the page was opened from a "forgotten password" email. */
+    /** True when the page was opened from the e-mail link: the person must choose a password. */
     isRecovery() { return recovery; },
-    /** Only emails an owner has invited can create an account (checked in the database). */
-    async signUp(email, password) {
-      const { data, error } = await sb.auth.signUp({
+    /**
+     * First sign-in or forgotten password: e-mails a sign-in link. For a team member without an
+     * account yet, the account is created when the link is used. The database refuses any e-mail
+     * that the owner has not added in Équipe; that refusal is kept silent so that nobody can find
+     * out by trying which addresses belong to the team.
+     */
+    async sendLoginLink(email) {
+      const { error } = await sb.auth.signInWithOtp({
         email: normalizeEmail(email),
-        password,
-        options: { emailRedirectTo: adminUrl() },
+        options: { emailRedirectTo: adminUrl(), shouldCreateUser: true },
       });
-      if (error) throw friendlyError(error);
-      // With "Confirm email" on, there is no session until the link is clicked.
-      return { needsConfirmation: !data.session };
-    },
-    async resetPassword(email) {
-      const { error } = await sb.auth.resetPasswordForEmail(normalizeEmail(email), { redirectTo: adminUrl() });
-      if (error) throw friendlyError(error);
+      if (!error) return;
+      const e = friendlyError(error);
+      if (e.code === 'not_invited') return;
+      throw e;
     },
     async updatePassword(password) {
       const { error } = await sb.auth.updateUser({ password });

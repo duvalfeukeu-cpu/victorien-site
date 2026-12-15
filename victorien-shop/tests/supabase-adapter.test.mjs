@@ -122,21 +122,29 @@ await assert.rejects(api.removeAdmin('a@b.co'), /au moins un propriétaire/);
 assert.equal(last().method, 'DELETE');
 ok('team: invite (email normalised), role change, remove; duplicates, bad input and last owner refused');
 
-// Account creation and password reset
-reply = () => ({ body: { id: 'u1', email: 'soeur@example.com', identities: [{}] } });
-const signup = await api.signUp(' Soeur@Example.com ', 'motdepasse123');
-assert.equal(last().url.pathname, '/auth/v1/signup');
-assert.equal(last().body.email, 'soeur@example.com');
-assert.equal(last().url.searchParams.get('redirect_to'), 'https://site.test/admin/');
-assert.equal(signup.needsConfirmation, true);
-reply = () => ({ status: 500, body: { code: 'unexpected_failure', message: 'Database error saving new user' } });
-await assert.rejects(api.signUp('inconnu@example.com', 'motdepasse123'), /pas été invitée/);
+// First sign-in / forgotten password: an e-mail link (no public "create an account")
+assert.equal(typeof api.signUp, 'undefined', 'no sign-up method');
 reply = () => ({ body: {} });
-await api.resetPassword('Soeur@Example.com');
-assert.equal(last().url.pathname, '/auth/v1/recover');
+await api.sendLoginLink(' Soeur@Example.com ');
+assert.equal(last().url.pathname, '/auth/v1/otp');
 assert.equal(last().body.email, 'soeur@example.com');
+assert.equal(last().body.create_user, true);
 assert.equal(last().url.searchParams.get('redirect_to'), 'https://site.test/admin/');
-ok('sign-up (invited only, confirmation link back to /admin/) and password reset');
+// Not in the team: the database refuses, and the answer stays the same as for a member.
+reply = () => ({ status: 500, body: { code: 'unexpected_failure', message: 'Database error saving new user' } });
+await api.sendLoginLink('inconnu@example.com');
+reply = () => ({ status: 400, body: { code: 'email_address_not_authorized', message: 'Email address "soeur@example.com" cannot be used as it is not authorized' } });
+await assert.rejects(api.sendLoginLink('soeur@example.com'), /SMTP/);
+reply = () => ({ status: 429, body: { code: 'over_email_send_rate_limit', message: 'Email rate limit exceeded' } });
+await assert.rejects(api.sendLoginLink('soeur@example.com'), /Trop de tentatives|trop|attendez/i);
+ok('e-mail sign-in link back to /admin/; an address outside the team learns nothing');
+assert.equal(api.isRecovery(), false, 'a normal visit does not ask for a password');
+for (const type of ['magiclink', 'signup', 'recovery']) {
+  globalThis.location.hash = `#access_token=x&type=${type}`;
+  assert.equal(createSupabaseBackend().isRecovery(), true, `the ${type} link asks to choose a password`);
+}
+globalThis.location.hash = '';
+ok('opening the e-mail link asks to choose a password');
 
 // A stale sign-in ("JWT expired") is dropped and the request is sent again with the public key
 {

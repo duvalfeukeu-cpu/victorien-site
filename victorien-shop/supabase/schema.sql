@@ -98,6 +98,10 @@ set search_path = public
 as $$
 begin
   new.email := lower(trim(new.email));
+  -- An administrator's email never changes: remove the person and add the new address instead.
+  if tg_op = 'UPDATE' and new.email is distinct from old.email then
+    raise exception 'The email of an administrator cannot be changed.' using errcode = 'P0001', hint = 'email_locked';
+  end if;
   if tg_op = 'INSERT' then
     new.invited_by := coalesce(public.current_admin_email(), new.invited_by);
   end if;
@@ -123,6 +127,27 @@ end $$;
 drop trigger if exists admin_users_keep_owner on public.admin_users;
 create trigger admin_users_keep_owner after update or delete on public.admin_users
   for each statement execute function public.admin_users_keep_owner();
+
+-- A person removed from the team loses their login account at once: even the right password
+-- no longer works. (If they are added again later, they use the "first sign-in" link again.)
+-- If the account cannot be deleted for any reason, access is still refused by is_admin()/RLS.
+create or replace function public.admin_users_revoke_account()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  begin
+    delete from auth.users where lower(email) = old.email;
+  exception when others then
+    raise warning 'Could not delete the login account of %: %', old.email, sqlerrm;
+  end;
+  return null;
+end $$;
+drop trigger if exists admin_users_revoke_account on public.admin_users;
+create trigger admin_users_revoke_account after delete on public.admin_users
+  for each row execute function public.admin_users_revoke_account();
 
 -- Only invited emails can create an account (sign-up stays closed to everyone else).
 create or replace function public.only_invited_signups()
