@@ -2,6 +2,7 @@ import { getSettings, getCategories } from './lib/store/index.js';
 import { $, $$, esc, safeUrl, toast } from './lib/utils.js';
 import { waUrl, GENERAL_MESSAGES } from './lib/whatsapp.js';
 import { icons } from './lib/icons.js';
+import { categoryUrl } from './lib/paths.js';
 
 // A sign-in e-mail link that lands on a public page (Supabase "Site URL") belongs to the admin.
 if (/access_token=.*type=(magiclink|signup|recovery|invite)|error_code=/.test(location.hash)) {
@@ -108,7 +109,7 @@ async function footerCategories() {
     const ul = $(`[data-footer-cats="${branch}"]`);
     if (!ul) return;
     ul.innerHTML = cats.filter((c) => c.branch === branch)
-      .map((c) => `<li><a href="/${branch}/${encodeURIComponent(c.slug)}">${esc(c.name)}</a></li>`).join('');
+      .map((c) => `<li><a href="${categoryUrl(branch, c.slug)}">${esc(c.name)}</a></li>`).join('');
   });
 }
 

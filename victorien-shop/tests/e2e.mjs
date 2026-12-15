@@ -14,10 +14,10 @@ const require = createRequire(import.meta.url);
 const { chromium, devices } = require('playwright');
 const BASE = process.env.BASE_URL || 'http://localhost:4173';
 
-const PAGES = ['/', '/lifestyle/', '/agriculture/', '/catalog/', '/about/', '/contact/', '/privacy/',
-  '/lifestyle/bougies-parfumees', '/lifestyle/mode-accessoires', '/agriculture/services-agricoles',
-  '/agriculture/transformation-agroalimentaire', '/lifestyle/produits-menagers-cosmetiques',
-  '/product/bougie-bulle-rose', '/product/tomates-fraiches', '/product/nope', '/admin/'];
+const PAGES = ['/', '/christine-villa/', '/emvora-agrifoods/', '/catalogue/', '/a-propos/', '/contact/', '/confidentialite/',
+  '/christine-villa/bougies-parfumees', '/christine-villa/mode-accessoires', '/emvora-agrifoods/services-agricoles',
+  '/emvora-agrifoods/transformation-agroalimentaire', '/christine-villa/produits-menagers-cosmetiques',
+  '/produit/bougie-bulle-rose', '/produit/tomates-fraiches', '/produit/nope', '/admin/'];
 const DEVICES = {
   'iPhone 13': devices['iPhone 13'],
   'Pixel 7': devices['Pixel 7'],
@@ -80,8 +80,8 @@ for (const [name, device] of Object.entries(DEVICES)) {
   assert.equal(await page.evaluate(() => scrollY), yBefore, 'closing the menu keeps the scroll position');
   assert.equal(await page.evaluate(() => document.querySelector('.site-header').getBoundingClientRect().top), 0, 'header stays at the top');
   await toggle.click();
-  await page.locator('#mobile-menu a[href="/agriculture/"]').click();
-  await page.waitForURL('**/agriculture/');
+  await page.locator('#mobile-menu a[href="/emvora-agrifoods/"]').click();
+  await page.waitForURL('**/emvora-agrifoods/');
   assert.equal(await page.locator('.main-nav a[aria-current="page"], #mobile-menu a[aria-current="page"]').first().textContent(), 'EMVORA Agrifoods');
   ok('mobile menu: opens under the header after scrolling, locks the page, closes with Escape, navigates');
   await page.context().close();
@@ -90,7 +90,7 @@ for (const [name, device] of Object.entries(DEVICES)) {
 // 3. Catalogue search and filters; "Prix sur demande"; featured candles first.
 {
   const page = await newPage(DEVICES['Pixel 7']);
-  await page.goto(`${BASE}/catalog/`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/catalogue/`, { waitUntil: 'networkidle' });
   assert.equal(await page.locator('.product-card').count(), 11);
   await page.fill('input[type="search"]', 'gombo');
   await page.waitForTimeout(400);
@@ -110,20 +110,32 @@ for (const [name, device] of Object.entries(DEVICES)) {
   assert.equal(await page.locator('[data-featured] .pc-cat').first().textContent(), 'Bougies parfumées');
   ok('home: featured products start with scented candles');
 
-  await page.goto(`${BASE}/lifestyle/mode-accessoires`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/christine-villa/mode-accessoires`, { waitUntil: 'networkidle' });
   assert.match(await page.locator('.empty-state h3').textContent(), /bientôt/i);
   ok('empty category shows a neutral "coming soon" state (no fake products)');
 
-  await page.goto(`${BASE}/product/nope`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/produit/nope`, { waitUntil: 'networkidle' });
   assert.match(await page.locator('h1').textContent(), /pas disponible/i);
   ok('unknown product shows a not-found state');
+
+  // Old English addresses (first version) redirect permanently to the French ones (same rules as netlify.toml).
+  for (const [from, to] of [['/lifestyle/bougies-parfumees', '/christine-villa/bougies-parfumees'], ['/product/gombo-frais', '/produit/gombo-frais'],
+    ['/agriculture/', '/emvora-agrifoods/'], ['/catalog/?q=miel', '/catalogue/?q=miel'], ['/about/', '/a-propos/'], ['/privacy/', '/confidentialite/']]) {
+    const res = await fetch(BASE + from, { redirect: 'manual' });
+    assert.equal(res.status, 301, from);
+    assert.equal(res.headers.get('location'), to, from);
+  }
+  await page.goto(`${BASE}/product/gombo-frais`, { waitUntil: 'networkidle' });
+  assert.equal(new URL(page.url()).pathname, '/produit/gombo-frais');
+  assert.match(await page.locator('h1').textContent(), /Gombo/);
+  ok('old English addresses redirect (301) to the French addresses');
   await page.context().close();
 }
 
 // 3b. Phones: always two products per row (small 320 px phones included), no horizontal scroll.
 for (const viewport of [{ width: 320, height: 640 }, { width: 360, height: 740 }, { width: 412, height: 915 }]) {
   const page = await newPage({ viewport, isMobile: true, hasTouch: true });
-  await page.goto(`${BASE}/catalog/`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/catalogue/`, { waitUntil: 'networkidle' });
   const perRow = await page.evaluate(() => {
     const cards = [...document.querySelectorAll('.product-grid .product-card')];
     const top = cards[0].getBoundingClientRect().top;
@@ -173,7 +185,7 @@ ok('phones (320, 360, 412 px): two products per row with compact buttons');
   ok('admin: product created with image, price, featured, published');
 
   // Public side: visible, WhatsApp link prefilled with name + price
-  await page.goto(`${BASE}/product/coffret-bougies-lavande`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/produit/coffret-bougies-lavande`, { waitUntil: 'networkidle' });
   const wa = await page.locator('.product-actions a.btn-primary').getAttribute('href');
   assert.match(wa, /^https:\/\/wa\.me\/237600000000\?text=/);
   const text = decodeURIComponent(wa.split('text=')[1]);
@@ -188,7 +200,7 @@ ok('phones (320, 360, 412 px): two products per row with compact buttons');
   await row.locator('[data-act="publish"]').click();
   await page.waitForTimeout(300);
   assert.match(await row.textContent(), /Brouillon/);
-  await page.goto(`${BASE}/catalog/?q=lavande`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/catalogue/?q=lavande`, { waitUntil: 'networkidle' });
   assert.equal(await page.locator('.product-card').count(), 0);
   ok('admin: unpublished product disappears from the public catalogue');
 
@@ -264,7 +276,7 @@ if (process.env.SHOTS) {
   mkdirSync(process.env.SHOTS, { recursive: true });
   for (const [name, device] of [['mobile', DEVICES['iPhone 13']], ['desktop', DEVICES.Desktop]]) {
     const page = await newPage(device);
-    for (const path of ['/', '/lifestyle/', '/agriculture/', '/product/carnet-personnalise-en-resine', '/lifestyle/creations-en-resine', '/contact/', '/admin/']) {
+    for (const path of ['/', '/christine-villa/', '/emvora-agrifoods/', '/produit/carnet-personnalise-en-resine', '/christine-villa/creations-en-resine', '/contact/', '/admin/']) {
       await page.goto(BASE + path, { waitUntil: 'networkidle' });
       await page.evaluate(() => document.querySelectorAll('.reveal').forEach((el) => el.classList.add('is-in')));
       await page.waitForTimeout(700);

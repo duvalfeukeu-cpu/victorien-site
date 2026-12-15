@@ -3,11 +3,13 @@ import { getCategories } from '../lib/store/index.js';
 import { mountCatalog } from '../components/catalogView.js';
 import { $, esc, imgAttrs, setMeta, setJsonLd } from '../lib/utils.js';
 import { BRANCHES } from '../lib/config.js';
+import { branchFromSegment, categoryUrl } from '../lib/paths.js';
 
-// URL: /lifestyle/<slug> or /agriculture/<slug>
-const [, branch, rawSlug] = location.pathname.split('/');
+// URL: /christine-villa/<slug> or /emvora-agrifoods/<slug>
+const [, segment, rawSlug] = location.pathname.split('/');
+const branch = branchFromSegment(segment);
 const slug = decodeURIComponent(rawSlug || '');
-document.body.dataset.page = branch;
+document.body.dataset.page = branch || '';
 
 await initApp();
 
@@ -16,11 +18,11 @@ const b = BRANCHES[branch];
 
 if (!category || !b) {
   $('[data-title]').textContent = 'Collection introuvable';
-  $('[data-desc]').innerHTML = 'Cette collection n\'existe pas ou a été déplacée. <a href="/catalog/">Voir tous les produits</a>.';
+  $('[data-desc]').innerHTML = 'Cette collection n\'existe pas ou a été déplacée. <a href="/catalogue/">Voir tous les produits</a>.';
   $('[data-products-section]').hidden = true;
   setMeta({ title: 'Collection introuvable | CV-EMVORA', noindex: true });
 } else {
-  const url = `${location.origin}/${branch}/${encodeURIComponent(category.slug)}`;
+  const url = `${location.origin}${categoryUrl(branch, category.slug)}`;
   $('[data-hero]').classList.add(`branch-${branch}`);
   $('[data-branch-label]').textContent = b.label;
   if (branch === 'lifestyle') $('[data-branch-label]').classList.add('eyebrow--lifestyle');

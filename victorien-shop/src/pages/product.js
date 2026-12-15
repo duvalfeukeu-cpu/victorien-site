@@ -5,6 +5,7 @@ import { $, $$, esc, safeUrl, imgAttrs, formatPrice, availabilityLabel, paragrap
 import { waUrl, productMessage, productCtaLabel } from '../lib/whatsapp.js';
 import { BRANCHES } from '../lib/config.js';
 import { icons } from '../lib/icons.js';
+import { productUrl, categoryUrl } from '../lib/paths.js';
 
 const slug = decodeURIComponent(location.pathname.split('/')[2] || '');
 const root = $('[data-product]');
@@ -23,7 +24,7 @@ if (!product) {
     <span class="eyebrow">Produit introuvable</span>
     <h1>Ce produit n'est pas disponible</h1>
     <p class="lead">Il a peut-être été retiré ou renommé.</p>
-    <div class="hero-actions"><a class="btn btn-primary" href="/catalog/">Voir tous les produits</a><a class="btn btn-outline" href="/">Retour à l'accueil</a></div>
+    <div class="hero-actions"><a class="btn btn-primary" href="/catalogue/">Voir tous les produits</a><a class="btn btn-outline" href="/">Retour à l'accueil</a></div>
   </div>`;
   setMeta({ title: 'Produit introuvable | CV-EMVORA', noindex: true });
 } else {
@@ -33,12 +34,12 @@ if (!product) {
 function render(p) {
   document.body.dataset.page = p.branch;
   const b = BRANCHES[p.branch] || BRANCHES.lifestyle;
-  const url = `${location.origin}/product/${encodeURIComponent(p.slug)}`;
+  const url = `${location.origin}${productUrl(p.slug)}`;
   const price = formatPrice(p.price, p.currency || settings.currency);
   const images = [p.main_image, ...(p.images || [])].map(safeUrl).filter(Boolean);
   const wa = waUrl(settings, productMessage(p, settings, url));
   const label = productCtaLabel(p);
-  const catUrl = p.category ? `/${p.branch}/${encodeURIComponent(p.category.slug)}` : b.path;
+  const catUrl = p.category ? categoryUrl(p.branch, p.category.slug) : b.path;
 
   root.setAttribute('aria-busy', 'false');
   root.innerHTML = `

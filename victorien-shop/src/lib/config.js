@@ -4,6 +4,7 @@
  * public and every write is protected by Row Level Security in the database.
  * Never put the service_role key in a VITE_ variable.
  */
+import { branchUrl } from './paths.js';
 
 /** Keeps only https://<project>.supabase.co, even if a path such as /rest/v1/ was pasted. */
 export function projectOrigin(raw) {
@@ -41,6 +42,6 @@ export const FALLBACK_WHATSAPP = (import.meta.env.VITE_DEFAULT_WHATSAPP || '').t
 
 export const STORAGE_BUCKET = 'product-images';
 export const BRANCHES = {
-  lifestyle: { label: 'Christine Villa', short: 'Christine Villa', path: '/lifestyle/' },
-  agriculture: { label: 'EMVORA Agrifoods', short: 'EMVORA Agrifoods', path: '/agriculture/' },
+  lifestyle: { label: 'Christine Villa', short: 'Christine Villa', path: branchUrl('lifestyle') },
+  agriculture: { label: 'EMVORA Agrifoods', short: 'EMVORA Agrifoods', path: branchUrl('agriculture') },
 };

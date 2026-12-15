@@ -1,6 +1,7 @@
 import { esc, slugify, toast } from '../../lib/utils.js';
 import { friendlyError } from '../../lib/store/errors.js';
 import { adminIcons, branchBadge, thumb, confirmDialog } from '../ui.js';
+import { categoryUrl } from '../../lib/paths.js';
 
 export async function renderCategories(view, ctx) {
   // Own container: listeners must not survive when the router renders another view.
@@ -19,7 +20,7 @@ export async function renderCategories(view, ctx) {
             <div class="item-thumb">${thumb(c.cover_image)}</div>
             <div class="item-main">
               <h2>${esc(c.name)}</h2>
-              <div class="item-meta">${branchBadge(c.branch)} ${c.is_service ? '<span class="badge">Prestation</span>' : ''}<span>/${esc(c.branch)}/${esc(c.slug)}</span> · <span>${counts[c.id]} produit(s)</span></div>
+              <div class="item-meta">${branchBadge(c.branch)} ${c.is_service ? '<span class="badge">Prestation</span>' : ''}<span>${esc(categoryUrl(c.branch, c.slug))}</span> · <span>${counts[c.id]} produit(s)</span></div>
             </div>
             <div class="item-actions">
               <button class="btn btn-outline btn-sm" data-act="edit">Modifier</button>

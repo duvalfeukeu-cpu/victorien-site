@@ -1,8 +1,9 @@
 import { esc, imgAttrs, formatPrice, availabilityLabel } from '../lib/utils.js';
 import { icons } from '../lib/icons.js';
 import { waUrl, productMessage, productCtaLabel, productCtaShort } from '../lib/whatsapp.js';
+import { productUrl as productPath } from '../lib/paths.js';
 
-export const productUrl = (p) => `/product/${encodeURIComponent(p.slug)}`;
+export const productUrl = (p) => productPath(p.slug);
 
 export function productCard(p, settings, { sizes } = {}) {
   const price = formatPrice(p.price, p.currency || settings.currency);

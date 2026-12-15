@@ -7,33 +7,45 @@ const root = import.meta.dirname;
 /** Every public HTML page is a real file: good for SEO and for slow mobile networks. */
 const pages = {
   home: 'index.html',
-  lifestyle: 'lifestyle/index.html',
-  agriculture: 'agriculture/index.html',
-  catalog: 'catalog/index.html',
+  lifestyle: 'christine-villa/index.html',
+  agriculture: 'emvora-agrifoods/index.html',
+  catalog: 'catalogue/index.html',
   category: 'category/index.html',
-  product: 'product/index.html',
-  about: 'about/index.html',
+  product: 'produit/index.html',
+  about: 'a-propos/index.html',
   contact: 'contact/index.html',
-  privacy: 'privacy/index.html',
+  privacy: 'confidentialite/index.html',
   admin: 'admin/index.html',
   notFound: '404.html',
+};
+
+/** Old English addresses (first version) -> French addresses: 301, as in netlify.toml. */
+const OLD_SECTIONS = {
+  lifestyle: 'christine-villa', agriculture: 'emvora-agrifoods', product: 'produit',
+  catalog: 'catalogue', about: 'a-propos', privacy: 'confidentialite',
 };
 
 /** Same clean-URL rules as netlify.toml, for `vite` and `vite preview`. */
 function rewrite(url) {
   const [path, query = ''] = url.split('?');
   const q = query ? `?${query}` : '';
-  if (/^\/product\/[^/]+\/?$/.test(path)) return `/product/index.html${q}`;
-  if (/^\/(lifestyle|agriculture)\/[^/.]+\/?$/.test(path)) return `/category/index.html${q}`;
+  if (/^\/produit\/[^/]+\/?$/.test(path)) return `/produit/index.html${q}`;
+  if (/^\/(christine-villa|emvora-agrifoods)\/[^/.]+\/?$/.test(path)) return `/category/index.html${q}`;
   if (/^\/admin\/.+/.test(path) && !path.includes('.')) return `/admin/index.html${q}`;
   return url;
 }
 
 function cleanUrls() {
   // Sections are folders: /admin -> /admin/ (Netlify does the same), so both addresses work.
-  const sections = new Set(['admin', 'lifestyle', 'agriculture', 'catalog', 'about', 'contact', 'privacy']);
+  const sections = new Set(['admin', 'christine-villa', 'emvora-agrifoods', 'catalogue', 'a-propos', 'contact', 'confidentialite']);
   const middleware = (req, res, next) => {
     const [path, query] = req.url.split('?');
+    const old = path.match(/^\/(lifestyle|agriculture|product|catalog|about|privacy)(\/.*)?$/);
+    if (old) {
+      res.statusCode = 301;
+      res.setHeader('Location', `/${OLD_SECTIONS[old[1]]}${old[2] || '/'}${query ? `?${query}` : ''}`);
+      return res.end();
+    }
     if (sections.has(path.slice(1))) {
       res.statusCode = 301;
       res.setHeader('Location', `${path}/${query ? `?${query}` : ''}`);

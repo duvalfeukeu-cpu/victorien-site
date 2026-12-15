@@ -6,19 +6,19 @@
 [build.environment]
   NODE_VERSION = "22"
 
-# ---------- Clean URLs (existing files such as /lifestyle/index.html are served first) ----------
+# ---------- Addresses in French (existing files such as /christine-villa/index.html are served first) ----------
 [[redirects]]
-  from = "/product/*"
-  to = "/product/index.html"
+  from = "/produit/*"
+  to = "/produit/index.html"
   status = 200
 
 [[redirects]]
-  from = "/lifestyle/*"
+  from = "/christine-villa/*"
   to = "/category/index.html"
   status = 200
 
 [[redirects]]
-  from = "/agriculture/*"
+  from = "/emvora-agrifoods/*"
   to = "/category/index.html"
   status = 200
 
@@ -26,6 +26,37 @@
   from = "/admin/*"
   to = "/admin/index.html"
   status = 200
+
+# ---------- Old English addresses of the first version: permanent redirects (keeps shared links and Google) ----------
+[[redirects]]
+  from = "/lifestyle/*"
+  to = "/christine-villa/:splat"
+  status = 301
+
+[[redirects]]
+  from = "/agriculture/*"
+  to = "/emvora-agrifoods/:splat"
+  status = 301
+
+[[redirects]]
+  from = "/product/*"
+  to = "/produit/:splat"
+  status = 301
+
+[[redirects]]
+  from = "/catalog/*"
+  to = "/catalogue/:splat"
+  status = 301
+
+[[redirects]]
+  from = "/about/*"
+  to = "/a-propos/"
+  status = 301
+
+[[redirects]]
+  from = "/privacy/*"
+  to = "/confidentialite/"
+  status = 301
 
 # ---------- Security headers ----------
 [[headers]]

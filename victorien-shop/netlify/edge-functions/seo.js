@@ -1,7 +1,7 @@
 /**
  * Netlify Edge Function: server-side SEO for dynamic pages.
  *
- * Product (/product/<slug>) and category (/lifestyle/<slug>, /agriculture/<slug>)
+ * Product (/produit/<slug>) and category (/christine-villa/<slug>, /emvora-agrifoods/<slug>)
  * pages are rendered in the browser from the database. Search engines and
  * WhatsApp / Facebook link previews need the title, description and image in
  * the HTML itself, so this function fills the <!--SEO--> block of the template
@@ -12,6 +12,8 @@
  * Data: Supabase REST with the public anon key (RLS returns published rows only),
  * or /data/seed.json while Supabase is not configured.
  */
+
+import { PRODUCT_SEGMENT, branchFromSegment, branchUrl, categoryUrl, productUrl } from '../../src/lib/paths.js';
 
 const BRANCH_LABEL = { lifestyle: 'Christine Villa', agriculture: 'EMVORA Agrifoods' };
 const ZERO_DECIMAL = new Set(['XAF', 'XOF', 'NGN', 'GHS', 'KES', 'JPY']);
@@ -93,20 +95,25 @@ function block({ title, description, url, image, type = 'website', noindex = fal
 }
 
 export function buildProductSeo(p, origin) {
-  const url = `${origin}/product/${encodeURIComponent(p.slug)}`;
+  const url = `${origin}${productUrl(p.slug)}`;
   const image = absImage(p.main_image, origin);
   const price = formatPrice(p.price, p.currency);
   const section = p.category?.name || BRANCH_LABEL[p.branch] || 'Boutique';
   const jsonLd = {
-    '@context': 'https://schema.org',
     '@type': 'Product',
     name: p.name,
     description: p.description || undefined,
     image: [image, ...(p.images || []).map((i) => absImage(i, origin))],
     category: p.category?.name,
-    brand: { '@type': 'Brand', name: 'CV-EMVORA' },
+    brand: { '@type': 'Brand', name: BRANCH_LABEL[p.branch] || 'CV-EMVORA' },
     url,
   };
+  const crumbs = [
+    { name: 'Accueil', item: `${origin}/` },
+    { name: BRANCH_LABEL[p.branch] || 'Boutique', item: `${origin}${branchUrl(p.branch)}` },
+    ...(p.category ? [{ name: p.category.name, item: `${origin}${categoryUrl(p.branch, p.category.slug)}` }] : []),
+    { name: p.name, item: url },
+  ];
   if (price) {
     jsonLd.offers = {
       '@type': 'Offer',
@@ -122,7 +129,13 @@ export function buildProductSeo(p, origin) {
     url,
     image,
     type: 'product',
-    jsonLd,
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        jsonLd,
+        { '@type': 'BreadcrumbList', itemListElement: crumbs.map((c, n) => ({ '@type': 'ListItem', position: n + 1, ...c })) },
+      ],
+    },
   });
 }
 
@@ -141,7 +154,7 @@ export function buildCategoryHero(c) {
   const media = heroImage(c.cover_image);
   return `<section class="category-hero branch-${c.branch}" data-hero data-prerendered>
       <div class="container">
-        <nav class="breadcrumbs" aria-label="Fil d'Ariane"><ol data-crumbs><li><a href="/">Accueil</a></li><li><a href="/${c.branch}/">${esc(label)}</a></li><li aria-current="page">${esc(c.name)}</li></ol></nav>
+        <nav class="breadcrumbs" aria-label="Fil d'Ariane"><ol data-crumbs><li><a href="/">Accueil</a></li><li><a href="${branchUrl(c.branch)}">${esc(label)}</a></li><li aria-current="page">${esc(c.name)}</li></ol></nav>
         <div class="category-hero-inner${media ? '' : ' no-media'}" data-hero-inner>
           <div class="split-copy">
             <span class="eyebrow${c.branch === 'lifestyle' ? ' eyebrow--lifestyle' : ''}" data-branch-label>${esc(label)}</span>
@@ -154,7 +167,7 @@ export function buildCategoryHero(c) {
 }
 
 export function buildCategorySeo(c, origin) {
-  const url = `${origin}/${c.branch}/${encodeURIComponent(c.slug)}`;
+  const url = `${origin}${categoryUrl(c.branch, c.slug)}`;
   return block({
     title: `${c.name} | ${BRANCH_LABEL[c.branch]} | CV-EMVORA`,
     description: clip(`${c.name}, ${BRANCH_LABEL[c.branch]} (CV-EMVORA). ${c.description || ''} Commandez ou renseignez-vous sur WhatsApp.`),
@@ -165,7 +178,7 @@ export function buildCategorySeo(c, origin) {
       '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Accueil', item: `${origin}/` },
-        { '@type': 'ListItem', position: 2, name: BRANCH_LABEL[c.branch], item: `${origin}/${c.branch}/` },
+        { '@type': 'ListItem', position: 2, name: BRANCH_LABEL[c.branch], item: `${origin}${branchUrl(c.branch)}` },
         { '@type': 'ListItem', position: 3, name: c.name, item: url },
       ],
     },
@@ -175,9 +188,11 @@ export function buildCategorySeo(c, origin) {
 export default async function seo(request, context) {
   const url = new URL(request.url);
   const parts = url.pathname.split('/').filter(Boolean);
-  // Only /product/<slug>, /lifestyle/<slug>, /agriculture/<slug>; everything else passes through.
+  // Only /produit/<slug>, /christine-villa/<slug>, /emvora-agrifoods/<slug>; everything else passes through.
   if (parts.length !== 2 || parts[1].includes('.')) return undefined;
   const [section, rawSlug] = parts;
+  const branch = branchFromSegment(section);
+  if (section !== PRODUCT_SEGMENT && !branch) return undefined;
   const slug = decodeURIComponent(rawSlug);
 
   const response = await context.next();
@@ -185,9 +200,9 @@ export default async function seo(request, context) {
 
   let item = null;
   try {
-    item = section === 'product'
+    item = section === PRODUCT_SEGMENT
       ? await findProduct(slug, url.origin)
-      : await findCategory(section, slug, url.origin);
+      : await findCategory(branch, slug, url.origin);
   } catch (e) {
     console.error('seo edge function:', e.message);
     return response; // never break the page because of SEO
@@ -206,12 +221,12 @@ export default async function seo(request, context) {
     });
     return new Response(html.replace(/<!--SEO-->[\s\S]*?<!--\/SEO-->/, seoBlock), { status: 404, headers });
   }
-  const seoBlock = section === 'product' ? buildProductSeo(item, url.origin) : buildCategorySeo(item, url.origin);
+  const seoBlock = section === PRODUCT_SEGMENT ? buildProductSeo(item, url.origin) : buildCategorySeo(item, url.origin);
   let out = html.replace(/<!--SEO-->[\s\S]*?<!--\/SEO-->/, seoBlock);
-  if (section !== 'product') out = out.replace(/<!--HERO-->[\s\S]*?<!--\/HERO-->/, buildCategoryHero(item));
+  if (section !== PRODUCT_SEGMENT) out = out.replace(/<!--HERO-->[\s\S]*?<!--\/HERO-->/, buildCategoryHero(item));
   return new Response(out, { status: response.status, headers });
 }
 
 export const config = {
-  path: ['/product/*', '/lifestyle/*', '/agriculture/*'],
+  path: ['/produit/*', '/christine-villa/*', '/emvora-agrifoods/*'],
 };

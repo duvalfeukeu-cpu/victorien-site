@@ -2,6 +2,7 @@ import { esc, safeUrl, slugify, toast } from '../../lib/utils.js';
 import { friendlyError } from '../../lib/store/errors.js';
 import { productCard } from '../../components/productCard.js';
 import { adminIcons, confirmDialog } from '../ui.js';
+import { productUrl } from '../../lib/paths.js';
 
 const CURRENCIES = ['XAF', 'XOF', 'NGN', 'GHS', 'EUR', 'USD', 'GBP'];
 const AVAIL = [['available', 'Disponible'], ['made_to_order', 'Sur commande'], ['seasonal', 'Selon la saison'], ['unavailable', 'Momentanément indisponible']];
@@ -35,8 +36,8 @@ export async function renderProductForm(view, ctx, id) {
         <p><a class="link-arrow" href="#/products">← Produits</a></p>
         <h1 class="mt-2">${isNew ? 'Ajouter un produit' : 'Modifier le produit'}</h1>
       </div>
-      ${!isNew && existing.status === 'published' ? `<a class="btn btn-outline btn-sm" href="/product/${esc(existing.slug)}" target="_blank" rel="noopener">Voir la page ↗</a>` : ''}
-      ${!isNew && existing.status !== 'published' ? `<a class="btn btn-outline btn-sm" href="/product/${esc(existing.slug)}" target="_blank" rel="noopener">Aperçu du brouillon ↗</a>` : ''}
+      ${!isNew && existing.status === 'published' ? `<a class="btn btn-outline btn-sm" href="${esc(productUrl(existing.slug))}" target="_blank" rel="noopener">Voir la page ↗</a>` : ''}
+      ${!isNew && existing.status !== 'published' ? `<a class="btn btn-outline btn-sm" href="${esc(productUrl(existing.slug))}" target="_blank" rel="noopener">Aperçu du brouillon ↗</a>` : ''}
     </div>
     <form class="editor" data-form novalidate>
       <div class="form-grid">
@@ -49,7 +50,7 @@ export async function renderProductForm(view, ctx, id) {
           <div class="field span-2">
             <label for="f-slug">Slug (adresse web)</label>
             <input class="input" id="f-slug" name="slug" maxlength="80" value="${esc(p.slug)}" pattern="[a-z0-9-]+" />
-            <p class="hint">/product/<span data-slug-preview>${esc(p.slug || '…')}</span></p>
+            <p class="hint">/produit/<span data-slug-preview>${esc(p.slug || '…')}</span></p>
           </div>
           <div class="field span-2">
             <span class="label">Univers *</span>
