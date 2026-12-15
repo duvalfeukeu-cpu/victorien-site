@@ -43,10 +43,12 @@ function formatPrice(price, currency) {
 }
 
 async function supabase(path) {
-  const url = env('VITE_SUPABASE_URL');
   const key = env('VITE_SUPABASE_ANON_KEY');
-  if (!url || !key) return undefined;
-  const res = await fetch(`${url}/rest/v1/${path}`, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
+  let origin = '';
+  // Keep only https://xxxx.supabase.co, even if a path such as /rest/v1/ was pasted with it.
+  try { origin = new URL(env('VITE_SUPABASE_URL').trim()).origin; } catch { /* not set or invalid */ }
+  if (!origin || !key) return undefined;
+  const res = await fetch(`${origin}/rest/v1/${path}`, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
   if (!res.ok) throw new Error(`Supabase ${res.status}`);
   return res.json();
 }

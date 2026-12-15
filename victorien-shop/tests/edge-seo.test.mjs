@@ -47,4 +47,20 @@ console.log('ok - unknown slugs answer 404 + noindex');
 
 assert.equal(await run('/lifestyle/'), null, 'section index pages pass through (function returns nothing)');
 console.log('ok - /lifestyle/ passes through untouched');
+
+// A Supabase URL pasted with its /rest/v1/ path must still reach https://<project>.supabase.co/rest/v1/…
+{
+  const seen = [];
+  const realFetch = globalThis.fetch;
+  globalThis.Netlify = { env: { get: (n) => ({ VITE_SUPABASE_URL: ' https://abc.supabase.co/rest/v1/ ', VITE_SUPABASE_ANON_KEY: 'sb_publishable_test' })[n] } };
+  globalThis.fetch = (input, init) => {
+    const u = typeof input === 'string' ? input : input.url;
+    if (u.includes('supabase.co')) { seen.push(u); return Promise.resolve(new Response('[]', { headers: { 'content-type': 'application/json' } })); }
+    return realFetch(input, init);
+  };
+  try { await run('/product/gombo-frais'); } finally { globalThis.fetch = realFetch; delete globalThis.Netlify; }
+  assert.ok(seen.length, 'Supabase was called');
+  for (const u of seen) assert.match(u, /^https:\/\/abc\.supabase\.co\/rest\/v1\/[a-z]/);
+  console.log('ok - a Supabase URL pasted with /rest/v1/ is reduced to the project origin');
+}
 console.log('Edge SEO tests passed.');
