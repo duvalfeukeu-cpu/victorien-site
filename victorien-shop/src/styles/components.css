@@ -80,11 +80,23 @@
   position: sticky;
   top: 0;
   z-index: 100;
+  border-bottom: 1px solid var(--line);
+  transition: box-shadow .3s ease;
+}
+/* The blurred background sits on a pseudo-element: a backdrop-filter on the header itself
+   would become the containing block of the fixed mobile menu in some browsers (Safari). */
+.site-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   background: rgba(245, 240, 230, 0.92);
   backdrop-filter: saturate(140%) blur(10px);
   -webkit-backdrop-filter: saturate(140%) blur(10px);
-  border-bottom: 1px solid var(--line);
+  transition: background-color .3s ease;
 }
+.site-header.is-scrolled { box-shadow: 0 6px 18px -12px rgba(37, 35, 31, 0.35); }
+body.menu-open .site-header::before { background: var(--ivory); }
 .header-inner {
   height: var(--header-h);
   display: flex;
@@ -141,14 +153,44 @@
 
 .mobile-menu {
   position: fixed;
-  inset: var(--header-h) 0 0 0;
+  top: var(--header-h);
+  left: 0;
+  right: 0;
+  height: calc(100vh - var(--header-h));
+  height: calc(100dvh - var(--header-h));
   z-index: 99;
   background: var(--ivory);
   overflow-y: auto;
-  padding: var(--sp-5) 0 var(--sp-7);
-  animation: menuIn .25s var(--ease);
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: var(--sp-5) 0 calc(var(--sp-7) + env(safe-area-inset-bottom));
+  /* Closed: invisible and not clickable, but kept in place so opening and closing can animate. */
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-10px);
+  pointer-events: none;
+  transition: opacity .25s ease, transform .35s var(--ease), visibility 0s linear .35s;
 }
-@keyframes menuIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+.mobile-menu.is-open {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition: opacity .25s ease, transform .35s var(--ease), visibility 0s;
+}
+.mobile-menu li, .mobile-menu .btn, .mobile-menu .menu-tagline {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity .3s ease, transform .4s var(--ease);
+}
+.mobile-menu.is-open li, .mobile-menu.is-open .btn, .mobile-menu.is-open .menu-tagline { opacity: 1; transform: none; }
+.mobile-menu.is-open li:nth-child(1) { transition-delay: .04s; }
+.mobile-menu.is-open li:nth-child(2) { transition-delay: .07s; }
+.mobile-menu.is-open li:nth-child(3) { transition-delay: .10s; }
+.mobile-menu.is-open li:nth-child(4) { transition-delay: .13s; }
+.mobile-menu.is-open li:nth-child(5) { transition-delay: .16s; }
+.mobile-menu.is-open li:nth-child(6) { transition-delay: .19s; }
+.mobile-menu.is-open .btn, .mobile-menu.is-open .menu-tagline { transition-delay: .22s; }
 .mobile-menu ul { list-style: none; margin: 0 0 var(--sp-6); padding: 0; }
 .mobile-menu li { border-bottom: 1px solid var(--line); }
 .mobile-menu li a {

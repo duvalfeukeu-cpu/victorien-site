@@ -12,17 +12,36 @@ function initNav() {
   const toggle = $('.menu-toggle');
   const menu = $('#mobile-menu');
   if (!toggle || !menu) return;
+  const header = $('.site-header');
+  // The menu stays in the page (hidden until JS runs) so it can fade and slide in and out.
+  menu.hidden = false;
+  menu.inert = true;
+  const isOpen = () => menu.classList.contains('is-open');
   const setOpen = (open) => {
+    if (open === isOpen()) return;
     toggle.setAttribute('aria-expanded', String(open));
     toggle.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
-    menu.hidden = !open;
+    menu.classList.toggle('is-open', open);
+    menu.inert = !open;
+    document.documentElement.classList.toggle('menu-open', open);
     document.body.classList.toggle('menu-open', open);
+    if (open) menu.scrollTop = 0;
+    header?.classList.toggle('is-scrolled', open || window.scrollY > 4);
   };
-  toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+  toggle.addEventListener('click', () => setOpen(!isOpen()));
   menu.addEventListener('click', (e) => { if (e.target.closest('a')) setOpen(false); });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !menu.hidden) { setOpen(false); toggle.focus(); }
+    if (e.key === 'Escape' && isOpen()) { setOpen(false); toggle.focus({ preventScroll: true }); }
   });
+  // Back/forward cache: never come back to a page with the menu still open.
+  window.addEventListener('pageshow', () => setOpen(false));
+
+  // Soft shadow under the header once the page is scrolled.
+  if (header) {
+    const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 4 || isOpen());
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
   matchMedia('(min-width: 960px)').addEventListener('change', (e) => { if (e.matches) setOpen(false); });
 }
 

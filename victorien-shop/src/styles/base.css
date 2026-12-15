@@ -19,7 +19,8 @@ body {
   display: flex;
   flex-direction: column;
 }
-body.menu-open { overflow: hidden; }
+/* Scroll lock while the mobile menu is open: the page stays where it is, the header stays in place. */
+html.menu-open { overflow: hidden; }
 main { flex: 1 0 auto; }
 
 img, video, svg { display: block; max-width: 100%; }

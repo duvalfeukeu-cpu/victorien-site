@@ -59,18 +59,31 @@ for (const [name, device] of Object.entries(DEVICES)) {
 // 2. Mobile menu.
 {
   const page = await newPage(DEVICES['iPhone 13']);
-  await page.goto(`${BASE}/`);
+  await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
+  await page.evaluate(() => window.scrollTo({ top: 900, behavior: 'instant' }));
   const toggle = page.locator('.menu-toggle');
+  assert.equal(await page.locator('#mobile-menu').isVisible(), false, 'menu hidden before opening');
   await toggle.click();
+  await page.waitForTimeout(450);
+  const box = await page.locator('#mobile-menu').boundingBox();
+  assert.ok(Math.abs(box.y - 68) <= 1 && box.height > 400, `menu placed under the header after scrolling (y=${box.y}, h=${box.height})`);
   assert.equal(await page.locator('#mobile-menu').isVisible(), true);
   assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+  // Page does not scroll behind the open menu.
+  const yBefore = await page.evaluate(() => scrollY);
+  await page.mouse.wheel(0, 800);
+  await page.waitForTimeout(200);
+  assert.equal(await page.evaluate(() => scrollY), yBefore, 'page scrolled behind the open menu');
   await page.keyboard.press('Escape');
-  assert.equal(await page.locator('#mobile-menu').isVisible(), false);
+  await page.locator('#mobile-menu').waitFor({ state: 'hidden', timeout: 2000 });
+  assert.equal(await page.evaluate(() => document.documentElement.classList.contains('menu-open')), false);
+  assert.equal(await page.evaluate(() => scrollY), yBefore, 'closing the menu keeps the scroll position');
+  assert.equal(await page.evaluate(() => document.querySelector('.site-header').getBoundingClientRect().top), 0, 'header stays at the top');
   await toggle.click();
   await page.locator('#mobile-menu a[href="/agriculture/"]').click();
   await page.waitForURL('**/agriculture/');
   assert.equal(await page.locator('.main-nav a[aria-current="page"], #mobile-menu a[aria-current="page"]').first().textContent(), 'EMVORA Agrifoods');
-  ok('mobile menu opens, closes with Escape and navigates');
+  ok('mobile menu: opens under the header after scrolling, locks the page, closes with Escape, navigates');
   await page.context().close();
 }
 
