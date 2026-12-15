@@ -15,7 +15,7 @@ Le code est terminé et testé sur la branche `claude/fervent-cannon-u42tyu`.
 | Prix | Non (sans prix, le site affiche *Prix sur demande*) | Admin › Produits |
 | Photos : babouches, bijoux, produits ménagers et cosmétiques, produits transformés, services agricoles | Non (les catégories vides affichent un message neutre) | Admin › Produits |
 | Accord pour la photo « KIM DECO » et pour la plaque portant un nom réel | **Oui, avant de publier** | Sinon : Admin › Produits › passer ces 2 produits en *Brouillon* |
-| Relecture de la page `/privacy/` | Recommandé | Code (`privacy/index.html`) |
+| Relecture de la page `/confidentialite/` | Recommandé | Code (`confidentialite/index.html`) |
 
 ---
 
@@ -46,7 +46,7 @@ Sur le site en ligne, avec un vrai téléphone :
 - [ ] Une fiche produit : la galerie photo fonctionne, et **Commander sur WhatsApp** ouvre WhatsApp avec le nom du produit.
 - [ ] *Tous les produits* : la recherche « gombo » trouve le gombo, et les filtres fonctionnent.
 - [ ] *Contact* : le formulaire ouvre WhatsApp avec le message.
-- [ ] Une adresse inexistante (`/product/test`) affiche la page « introuvable ».
+- [ ] Une adresse inexistante (`/produit/test`) affiche la page « introuvable ».
 - [ ] Partager un lien produit dans WhatsApp : l'aperçu montre la photo et le nom.
 
 ## Étape 4 — Choisir le mode de l'administration
@@ -85,8 +85,10 @@ Il n'y a pas de bouton « Créer un compte » : seules les adresses ajoutées da
 
 ## Étape 5 — Référencement (10 min, après la mise en ligne)
 
-1. Si un nom de domaine est utilisé, le brancher dans Netlify › **Domain management**, puis relancer un déploiement (le sitemap prend l'adresse du site). Mettre aussi à jour l'adresse dans Supabase › URL Configuration.
-2. Dans Google Search Console : ajouter le site, le vérifier, puis soumettre `https://<adresse-du-site>/sitemap.xml`.
+Tout est détaillé dans [`docs/REFERENCEMENT.md`](REFERENCEMENT.md). En résumé :
+1. Google Search Console : ajouter le site, le vérifier (variable Netlify `GOOGLE_SITE_VERIFICATION`, ou DNS une fois le domaine acheté), puis soumettre `https://<adresse-du-site>/sitemap.xml`.
+2. Créer la fiche **Google Business Profile** de l'entreprise.
+3. Le jour où le nom de domaine est acheté : le déclarer comme domaine principal dans Netlify, relancer un déploiement, mettre à jour Supabase › URL Configuration. Le reste suit tout seul.
 
 ---
 
@@ -94,7 +96,7 @@ Il n'y a pas de bouton « Créer un compte » : seules les adresses ajoutées da
 
 | Vérification | Résultat |
 |---|---|
-| Parcours complets (4 appareils, 2 produits par ligne sur téléphone, menu, catalogue, admin, équipe, WhatsApp) | 20/20 |
+| Parcours complets (4 appareils, 2 produits par ligne sur téléphone, menu, catalogue, admin, équipe, WhatsApp, redirections, données structurées) | 22/22 |
 | Accessibilité WCAG 2.1 AA (toutes les pages et l'admin, mobile et ordinateur) | aucun problème |
 | Sécurité de la base (Row Level Security, équipe, inscription sur invitation, dernier propriétaire, compte supprimé au retrait) | 66/66 |
 | Connexion admin (pas d'inscription publique, lien e-mail, personne retirée refusée) | 8/8 |
@@ -103,5 +105,7 @@ Il n'y a pas de bouton « Créer un compte » : seules les adresses ajoutées da
 | Export / import du mode démo | 6/6 |
 | Edge Function SEO (Node et Deno) | OK |
 | Essai d'injection de code (noms de produits, catégories, réglages) | rien ne s'exécute |
+| Lighthouse mobile (accueil, univers, catégorie, produit, catalogue) | SEO 100, accessibilité 100, bonnes pratiques 100, performance 88–98 |
+| Anciennes adresses anglaises redirigées (301) | vérifié |
 
 Non testé faute de projet Supabase : la vraie connexion, l'envoi réel des e-mails de confirmation et l'envoi réel de photos (option B).

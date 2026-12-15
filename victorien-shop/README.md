@@ -3,8 +3,8 @@
 > **Mise en ligne :** suivre [`docs/LIVRAISON.md`](docs/LIVRAISON.md). **Guide de l'administration :** [`docs/GUIDE-ADMIN.md`](docs/GUIDE-ADMIN.md).
 
 Site public **en français** de **CV-EMVORA** (*Ensemble pour une vie meilleure*), qui réunit deux maisons :
-- **Christine Villa** (univers `lifestyle`, adresses `/lifestyle/…`) : bougies parfumées, créations en résine, décoration, mode, produits ménagers et cosmétiques ;
-- **EMVORA Agrifoods** (univers `agriculture`, adresses `/agriculture/…`) : produits frais, production et services agricoles, transformation agroalimentaire.
+- **Christine Villa** (univers `lifestyle`, adresses `/christine-villa/…`) : bougies parfumées, créations en résine, décoration, mode, produits ménagers et cosmétiques ;
+- **EMVORA Agrifoods** (univers `agriculture`, adresses `/emvora-agrifoods/…`) : produits frais, production et services agricoles, transformation agroalimentaire.
 
 Le site propose un catalogue dynamique, un espace administrateur sécurisé (`/admin/`) avec **plusieurs administrateurs**, et des commandes par **WhatsApp** (pas de paiement en ligne).
 
@@ -47,9 +47,10 @@ En mode démo, un bandeau jaune rappelle que les modifications restent dans le n
 
 ```
 victorien-shop/
-├── index.html, lifestyle/, agriculture/, catalog/, about/, contact/, privacy/, 404.html   pages publiques
-├── category/index.html     modèle des pages /lifestyle/<slug> et /agriculture/<slug>
-├── product/index.html      modèle des pages /product/<slug>
+├── index.html, christine-villa/, emvora-agrifoods/, catalogue/, a-propos/, contact/, confidentialite/, 404.html   pages publiques
+├── category/index.html     modèle des pages /christine-villa/<slug> et /emvora-agrifoods/<slug>
+├── produit/index.html      modèle des pages /produit/<slug>
+│                           (toutes les adresses publiques : src/lib/paths.js ; anciennes adresses anglaises redirigées en 301)
 ├── admin/index.html        espace administrateur (/admin)
 ├── src/
 │   ├── styles/             design system (tokens, base, composants, pages, admin)
@@ -148,6 +149,8 @@ Le référencement prépare l'indexation mais ne garantit ni délai ni position.
 
 ---
 
+Référencement et nom de domaine : voir [`docs/REFERENCEMENT.md`](docs/REFERENCEMENT.md) (domaine principal, Search Console, variables optionnelles `GOOGLE_SITE_VERIFICATION` et `BING_SITE_VERIFICATION`).
+
 ## 6. Images
 
 - Les photos fournies ont été recadrées (filigranes Xender et bandes noires de captures d'écran) **sans aucun filtre de couleur**, puis exportées en WebP 480/960 px et en JPEG pour les aperçus de partage : `python3 scripts/process_images.py`.
@@ -170,7 +173,7 @@ Le référencement prépare l'indexation mais ne garantit ni délai ni position.
 ```bash
 npm run test:unit                         # requêtes envoyées à Supabase (sans serveur), équipe, lien de première connexion, session expirée : 13 vérifications
 npm run build && npm run preview &        # serveur sur :4173
-npm run test:e2e                          # Playwright : 4 appareils, 2 produits par ligne sur téléphone, menu, catalogue, admin, équipe, WhatsApp (20)
+npm run test:e2e                          # Playwright : 4 appareils, 2 produits par ligne sur téléphone, menu, catalogue, admin, équipe, WhatsApp, redirections 301, données structurées (22)
 npm run test:auth                         # connexion admin avec Supabase simulé : pas d'inscription publique, lien e-mail, personne retirée refusée (8)
 npm run test:edge                         # Edge Function SEO (serveur :4173 requis)
 npm run test:a11y                         # accessibilité axe-core (WCAG 2.1 AA), toutes les pages et l'admin, mobile et ordinateur
@@ -178,7 +181,7 @@ npm run test:export                       # mode démo : export, publication par
 PGHOST=… PGPORT=… PGUSER=postgres npm run test:rls   # 66 tests RLS sur PostgreSQL local (dont équipe, inscription sur invitation, compte supprimé au retrait)
 ```
 
-Audit Lighthouse (mobile, réseau lent simulé), avec l'Edge Function appliquée comme sur Netlify : performance 88 à 99 selon les pages, accessibilité, bonnes pratiques et SEO à 100, aucun décalage de mise en page (CLS 0).
+Audit Lighthouse (mobile, réseau lent simulé), avec l'Edge Function appliquée comme sur Netlify : performance 88 à 98 selon les pages, accessibilité, bonnes pratiques et SEO à 100, aucun décalage de mise en page (CLS 0).
 
 Non couvert par les tests automatiques : la connexion réelle (Supabase Auth, e-mails de confirmation) et l'envoi réel d'images (Storage). À vérifier une fois le projet Supabase créé : créer le compte du propriétaire sur `/admin/`, ajouter un second administrateur dans Équipe et créer son compte, créer un produit avec une photo, le publier, puis le voir sur le site.
 
@@ -193,7 +196,7 @@ Rien n'a été inventé. Ces éléments sont vides ou provisoires et se modifien
 - photos des **babouches, bijoux et accessoires** (catégorie *Mode & accessoires* vide pour l'instant) ;
 - produits **ménagers et cosmétiques** et produits **transformés** (catégories créées d'après le logo, vides pour l'instant) ;
 - description des **services agricoles** réellement proposés (catégorie vide, avec un bouton *Demander des informations*) ;
-- validation de la page **Privacy** (`/privacy/`) : elle décrit le fonctionnement réel du site, mais les engagements « nous utilisons vos coordonnées seulement pour vous répondre » et « vous pouvez demander la suppression d'une conversation » doivent être confirmés par le propriétaire ; une relecture juridique selon le pays est conseillée ;
+- validation de la page **Confidentialité** (`/confidentialite/`) : elle décrit le fonctionnement réel du site, mais les engagements « nous utilisons vos coordonnées seulement pour vous répondre » et « vous pouvez demander la suppression d'une conversation » doivent être confirmés par le propriétaire ; une relecture juridique selon le pays est conseillée ;
 - les adresses e-mail des administrateurs (propriétaire, sœur…) ;
 - confirmation de la répartition des activités : *Christine Villa* pour la boutique et *EMVORA Agrifoods* pour l'agriculture, déduite du logo ;
 - confirmation pour la photo du cadre cœur, qui porte le filigrane **« KIM DECO »** et montre une cliente, et pour la plaque de diplôme, qui porte un nom réel.

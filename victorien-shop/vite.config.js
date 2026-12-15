@@ -82,7 +82,25 @@ function preloadFonts() {
   };
 }
 
-function htmlPartials(siteUrl) {
+/**
+ * Search engine ownership tags, from Netlify environment variables (optional):
+ * GOOGLE_SITE_VERIFICATION and BING_SITE_VERIFICATION. The code alone or the whole
+ * <meta ...> tag copied from Search Console / Bing Webmaster Tools both work.
+ */
+function verificationTags(env) {
+  const token = (raw) => {
+    const v = String(raw || '').trim();
+    const code = (v.match(/content=["']([^"']+)["']/) || [, v])[1];
+    return /^[\w.-]{8,200}$/.test(code) ? code : '';
+  };
+  return [['google-site-verification', env.GOOGLE_SITE_VERIFICATION], ['msvalidate.01', env.BING_SITE_VERIFICATION]]
+    .map(([name, raw]) => [name, token(raw)])
+    .filter(([, code]) => code)
+    .map(([name, code]) => `<meta name="${name}" content="${code}" />`)
+    .join('\n');
+}
+
+function htmlPartials(siteUrl, verification = '') {
   return {
     name: 'victorien-html-partials',
     transformIndexHtml: {
@@ -94,7 +112,7 @@ function htmlPartials(siteUrl) {
           html = html.replace(include, (_m, name) =>
             readFileSync(resolve(root, 'src/partials', `${name}.html`), 'utf8').trim());
         }
-        return html.replaceAll('%SITE_URL%', siteUrl);
+        return html.replaceAll('%SITE_URL%', siteUrl).replace('<!-- @verification -->', verification);
       },
     },
   };
@@ -106,7 +124,7 @@ export default defineConfig(({ mode }) => {
   const siteUrl = (env.SITE_URL || process.env.URL || 'http://localhost:4173').replace(/\/$/, '');
   return {
     appType: 'mpa',
-    plugins: [htmlPartials(siteUrl), cleanUrls(), preloadFonts()],
+    plugins: [htmlPartials(siteUrl, verificationTags({ ...process.env, ...env })), cleanUrls(), preloadFonts()],
     build: {
       outDir: 'dist',
       emptyOutDir: true,

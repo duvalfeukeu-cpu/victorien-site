@@ -164,6 +164,12 @@ ok('phones (320, 360, 412 px): two products per row with compact buttons');
   await page.click('[data-settings] button[type="submit"]');
   await page.waitForSelector('.toast.is-visible');
   ok('admin: settings saved');
+  await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
+  const site = JSON.parse(await page.locator('#ld-site').textContent());
+  const org = site['@graph'].find((n) => n['@type'] === 'Organization');
+  assert.equal(org.contactPoint.telephone, '+237 600 000 000');
+  assert.ok(site['@graph'].some((n) => n['@type'] === 'WebSite' && n.name === 'CV-EMVORA'));
+  ok('SEO: home structured data (site name, organisation) uses the saved WhatsApp number');
 
   // New product with price and image
   await page.goto(`${BASE}/admin/#/products/new`);
