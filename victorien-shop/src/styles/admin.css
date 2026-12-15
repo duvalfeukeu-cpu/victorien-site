@@ -196,3 +196,17 @@ html:has(.admin-shell) { scroll-padding: 72px 0 150px; }
 
 .mt-2 { margin-top: var(--sp-2); }
 .admin-main .notice + .panel, .admin-main .notice + form.panel { margin-top: var(--sp-4); }
+
+/* Show / hide password (eye button inside the field) */
+.password-wrap { position: relative; }
+.password-wrap .input { width: 100%; padding-right: 3rem; }
+.password-toggle {
+  position: absolute; inset-block: 0; right: 0.25rem; margin-block: auto;
+  display: grid; place-items: center; width: 2.6rem; height: 2.6rem;
+  border: 0; border-radius: 999px; background: transparent; color: var(--muted, #6b6259); cursor: pointer;
+}
+.password-toggle:hover { color: var(--forest); background: rgba(0, 0, 0, 0.04); }
+.password-toggle:focus-visible { outline: 2px solid var(--forest); outline-offset: 1px; }
+.password-toggle svg { width: 1.25rem; height: 1.25rem; }
+/* Hide the browser's own reveal button (Edge) so there is only one eye. */
+.password-wrap input::-ms-reveal, .password-wrap input::-ms-clear { display: none; }

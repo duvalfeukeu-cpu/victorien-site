@@ -2,7 +2,7 @@ import { backend } from '../lib/store/index.js';
 import { isSupabaseConfigured } from '../lib/config.js';
 import { esc, toast } from '../lib/utils.js';
 import { friendlyError } from '../lib/store/errors.js';
-import { adminIcons, roleLabel } from './ui.js';
+import { adminIcons, roleLabel, addPasswordToggles } from './ui.js';
 import { renderDashboard } from './views/dashboard.js';
 import { renderProducts } from './views/products.js';
 import { renderProductForm } from './views/productForm.js';
@@ -113,6 +113,7 @@ function renderLogin(mode = 'signin', { error = '', info = '', email = '' } = {}
       </form>
     </main>`;
   const form = root.querySelector('[data-login]');
+  addPasswordToggles(form);
   root.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => {
     renderLogin(b.dataset.mode, { email: form.email?.value || email });
     root.querySelector('#email')?.focus();
@@ -157,6 +158,7 @@ function renderNewPassword(error = '') {
         <button class="btn btn-primary btn-block" type="submit">Enregistrer et continuer</button>
       </form>
     </main>`;
+  addPasswordToggles(root);
   root.querySelector('[data-newpw]').addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = e.target.querySelector('button[type="submit"]');
