@@ -1,6 +1,6 @@
 import { esc, imgAttrs, formatPrice, availabilityLabel } from '../lib/utils.js';
 import { icons } from '../lib/icons.js';
-import { waUrl, productMessage, productCtaLabel } from '../lib/whatsapp.js';
+import { waUrl, productMessage, productCtaLabel, productCtaShort } from '../lib/whatsapp.js';
 
 export const productUrl = (p) => `/product/${encodeURIComponent(p.slug)}`;
 
@@ -25,7 +25,7 @@ export function productCard(p, settings, { sizes } = {}) {
       <p class="pc-price${price ? '' : ' is-contact'}">${price ? esc(price) : 'Prix sur demande'}</p>
       <div class="pc-actions">
         <a class="btn btn-primary btn-sm" ${wa ? `href="${esc(wa)}" target="_blank" rel="noopener"` : 'href="/contact/" data-wa-missing'}
-           aria-label="${esc(label)}: ${esc(p.name)}">${icons.whatsapp}<span>${esc(label)}</span></a>
+           aria-label="${esc(label)}: ${esc(p.name)}">${icons.whatsapp}<span class="cta-long">${esc(label)}</span><span class="cta-short" aria-hidden="true">${esc(productCtaShort(p))}</span></a>
       </div>
     </div>
   </article>`;

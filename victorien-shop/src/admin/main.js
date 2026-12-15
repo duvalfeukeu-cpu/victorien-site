@@ -1,4 +1,3 @@
-import '../styles/admin.css';
 import { backend } from '../lib/store/index.js';
 import { isSupabaseConfigured } from '../lib/config.js';
 import { esc, toast } from '../lib/utils.js';

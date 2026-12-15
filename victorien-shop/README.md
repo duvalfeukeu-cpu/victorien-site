@@ -168,7 +168,7 @@ Le référencement prépare l'indexation mais ne garantit ni délai ni position.
 ```bash
 npm run test:unit                         # requêtes envoyées à Supabase (sans serveur), équipe, inscription : 11 vérifications
 npm run build && npm run preview &        # serveur sur :4173
-npm run test:e2e                          # Playwright : 4 appareils, menu, catalogue, admin, équipe, WhatsApp (19)
+npm run test:e2e                          # Playwright : 4 appareils, 2 produits par ligne sur téléphone, menu, catalogue, admin, équipe, WhatsApp (20)
 npm run test:edge                         # Edge Function SEO (serveur :4173 requis)
 npm run test:a11y                         # accessibilité axe-core (WCAG 2.1 AA), toutes les pages et l'admin, mobile et ordinateur
 npm run test:export                       # mode démo : export, publication par le script, import dans l'admin (6)

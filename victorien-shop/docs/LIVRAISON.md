@@ -93,7 +93,7 @@ Seules les adresses ajoutées dans Équipe peuvent créer un compte : ce contrô
 
 | Vérification | Résultat |
 |---|---|
-| Parcours complets (4 appareils, menu, catalogue, admin, équipe, WhatsApp) | 19/19 |
+| Parcours complets (4 appareils, 2 produits par ligne sur téléphone, menu, catalogue, admin, équipe, WhatsApp) | 20/20 |
 | Accessibilité WCAG 2.1 AA (toutes les pages et l'admin, mobile et ordinateur) | aucun problème |
 | Sécurité de la base (Row Level Security, équipe, inscription sur invitation, dernier propriétaire) | 61/61 |
 | Mise à jour d'une base existante (ancienne table des administrateurs) | conversion vérifiée |

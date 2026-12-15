@@ -107,6 +107,21 @@ for (const [name, device] of Object.entries(DEVICES)) {
   await page.context().close();
 }
 
+// 3b. Phones: always two products per row (small 320 px phones included), no horizontal scroll.
+for (const viewport of [{ width: 320, height: 640 }, { width: 360, height: 740 }, { width: 412, height: 915 }]) {
+  const page = await newPage({ viewport, isMobile: true, hasTouch: true });
+  await page.goto(`${BASE}/catalog/`, { waitUntil: 'networkidle' });
+  const perRow = await page.evaluate(() => {
+    const cards = [...document.querySelectorAll('.product-grid .product-card')];
+    const top = cards[0].getBoundingClientRect().top;
+    return cards.filter((c) => Math.abs(c.getBoundingClientRect().top - top) < 2).length;
+  });
+  assert.equal(perRow, 2, `${viewport.width}px: ${perRow} products per row`);
+  assert.equal(await page.locator('.product-card .cta-short').first().isVisible(), true, 'short button label on phones');
+  await page.context().close();
+}
+ok('phones (320, 360, 412 px): two products per row with compact buttons');
+
 // 4. Admin flow (demo backend): settings, product CRUD, publication, WhatsApp link, categories.
 {
   const page = await newPage(DEVICES['iPhone 13']);

@@ -49,6 +49,9 @@ export function productCtaLabel(product) {
   return 'Commander sur WhatsApp';
 }
 
+/** Short label for narrow product cards on phones (the link keeps the full label for screen readers). */
+export const productCtaShort = (product) => (productCtaLabel(product) === 'Commander sur WhatsApp' ? 'Commander' : 'Demander');
+
 export const GENERAL_MESSAGES = {
   general: (s) => `Bonjour ${brand(s)}, je souhaite des informations sur vos produits.`,
   lifestyle: (s) => `Bonjour ${brand(s)}, je souhaite des informations sur la boutique Christine Villa.`,

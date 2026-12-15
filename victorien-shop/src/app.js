@@ -1,4 +1,3 @@
-import './styles/main.css';
 import { getSettings, getCategories } from './lib/store/index.js';
 import { $, $$, esc, safeUrl, toast } from './lib/utils.js';
 import { waUrl, GENERAL_MESSAGES } from './lib/whatsapp.js';
