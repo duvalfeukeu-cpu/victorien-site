@@ -49,6 +49,8 @@ async function boot() {
     if (session && ctx.api.isRecovery()) return renderNewPassword();
     if (!session) return renderLogin();
     ctx.role = await ctx.api.getRole();
+    // An expired or deleted sign-in is dropped by getRole(): ask to sign in again.
+    if (!ctx.role && !(await ctx.api.getSession())) return renderLogin('signin', { info: 'Votre session a expiré. Reconnectez-vous.' });
     if (!ctx.role) return renderDenied(session.user?.email);
     ctx.email = session.user?.email || '';
     await ctx.reload();

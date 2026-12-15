@@ -19,6 +19,9 @@ const SETTINGS_FIELDS = ['business_name', 'whatsapp_number', 'email', 'phone', '
 
 const pick = (obj, keys) => Object.fromEntries(keys.filter((k) => k in obj).map((k) => [k, obj[k]]));
 
+/** A stored sign-in that can no longer be used (expired and not refreshable, user deleted…). */
+const isStaleSession = (error) => error && (error.status === 401 || /jwt|token/i.test(error.message || '') || error.code === 'PGRST301' || error.code === 'PGRST303');
+
 function unwrap({ data, error }) {
   if (error) throw friendlyError(error);
   return data;
@@ -33,6 +36,21 @@ export function createSupabaseBackend() {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
   });
 
+  /**
+   * Runs a query. If the browser still holds an old sign-in (e.g. "JWT expired" after the account
+   * was recreated), it is refreshed or dropped, and the query is sent again: visitors keep seeing
+   * the catalogue, administrators are simply asked to sign in again.
+   */
+  async function run(query) {
+    let res = await query;
+    if (isStaleSession(res.error)) {
+      const { error } = await sb.auth.refreshSession();
+      if (error) await sb.auth.signOut({ scope: 'local' });
+      res = await query;
+    }
+    return unwrap(res);
+  }
+
   const publicPrefix = `/storage/v1/object/public/${STORAGE_BUCKET}/`;
 
   return {
@@ -40,19 +58,19 @@ export function createSupabaseBackend() {
     client: sb,
 
     async fetchSettings() {
-      return unwrap(await sb.from('settings').select('*').eq('id', 1).maybeSingle());
+      return await run(sb.from('settings').select('*').eq('id', 1).maybeSingle());
     },
     async fetchCategories() {
-      return unwrap(await sb.from('categories').select('*').order('sort_order'));
+      return await run(sb.from('categories').select('*').order('sort_order'));
     },
     async fetchProducts({ includeDrafts = false } = {}) {
       let q = sb.from('products').select(PRODUCT_SELECT).order('created_at', { ascending: false });
       if (!includeDrafts) q = q.eq('status', 'published');
-      return unwrap(await q);
+      return await run(q);
     },
     async fetchProductBySlug(slug) {
       // Drafts are only returned to signed-in administrators (RLS).
-      return unwrap(await sb.from('products').select(PRODUCT_SELECT).eq('slug', slug).maybeSingle());
+      return await run(sb.from('products').select(PRODUCT_SELECT).eq('slug', slug).maybeSingle());
     },
 
     /* ---------- auth ---------- */
@@ -69,10 +87,14 @@ export function createSupabaseBackend() {
       await sb.auth.signOut();
     },
     async getRole() {
-      const { data: { user } } = await sb.auth.getUser();
-      if (!user) return null;
+      const { data: { user }, error } = await sb.auth.getUser();
+      if (error || !user) {
+        // Session no longer valid on the server: forget it so the sign-in screen is shown.
+        await sb.auth.signOut({ scope: 'local' });
+        return null;
+      }
       // Matched on the confirmed email of the signed-in account (see admin_role() in schema.sql).
-      return unwrap(await sb.rpc('admin_role')) ?? null;
+      return await run(sb.rpc('admin_role')) ?? null;
     },
     onAuthChange(cb) {
       const { data } = sb.auth.onAuthStateChange((event, session) => {
@@ -107,7 +129,7 @@ export function createSupabaseBackend() {
 
     /* ---------- team (owners only, enforced by RLS) ---------- */
     async listTeam() {
-      return unwrap(await sb.rpc('admin_team'));
+      return await run(sb.rpc('admin_team'));
     },
     async addAdmin(email, role) {
       const { error } = await sb.from('admin_users').insert({ email: normalizeEmail(email), role: checkRole(role) });
@@ -116,10 +138,10 @@ export function createSupabaseBackend() {
       if (error) throw friendlyError(error);
     },
     async updateAdminRole(email, role) {
-      unwrap(await sb.from('admin_users').update({ role: checkRole(role) }).eq('email', email).select('email').single());
+      await run(sb.from('admin_users').update({ role: checkRole(role) }).eq('email', email).select('email').single());
     },
     async removeAdmin(email) {
-      unwrap(await sb.from('admin_users').delete().eq('email', email).select('email').single());
+      await run(sb.from('admin_users').delete().eq('email', email).select('email').single());
     },
 
     /* ---------- products ---------- */
@@ -128,11 +150,11 @@ export function createSupabaseBackend() {
       const q = input.id
         ? sb.from('products').update(row).eq('id', input.id)
         : sb.from('products').insert(row);
-      return unwrap(await q.select(PRODUCT_SELECT).single());
+      return await run(q.select(PRODUCT_SELECT).single());
     },
     async deleteProduct(id) {
-      const product = unwrap(await sb.from('products').select('main_image, images').eq('id', id).maybeSingle());
-      unwrap(await sb.from('products').delete().eq('id', id));
+      const product = await run(sb.from('products').select('main_image, images').eq('id', id).maybeSingle());
+      await run(sb.from('products').delete().eq('id', id));
       // Best effort: remove the product's uploaded files from Storage.
       const urls = [product?.main_image, ...(product?.images || [])];
       await this.removeImages(urls);
@@ -165,18 +187,18 @@ export function createSupabaseBackend() {
       const q = input.id
         ? sb.from('categories').update(row).eq('id', input.id)
         : sb.from('categories').insert(row);
-      return unwrap(await q.select('*').single());
+      return await run(q.select('*').single());
     },
     async deleteCategory(id) {
       const { count, error } = await sb.from('products').select('id', { count: 'exact', head: true }).eq('category_id', id);
       if (error) throw friendlyError(error);
       if (count) throw new StoreError(`Cette catégorie contient encore ${count} produit(s). Déplacez-les ou supprimez-les d'abord.`, 'in_use');
-      unwrap(await sb.from('categories').delete().eq('id', id));
+      await run(sb.from('categories').delete().eq('id', id));
     },
 
     /* ---------- settings ---------- */
     async saveSettings(input) {
-      unwrap(await sb.from('settings').update(pick(input, SETTINGS_FIELDS)).eq('id', 1).select('id').single());
+      await run(sb.from('settings').update(pick(input, SETTINGS_FIELDS)).eq('id', 1).select('id').single());
     },
   };
 }

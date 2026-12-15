@@ -138,6 +138,27 @@ assert.equal(last().body.email, 'soeur@example.com');
 assert.equal(last().url.searchParams.get('redirect_to'), 'https://site.test/admin/');
 ok('sign-up (invited only, confirmation link back to /admin/) and password reset');
 
+// A stale sign-in ("JWT expired") is dropped and the request is sent again with the public key
+{
+  let n = 0;
+  const before = calls.length;
+  reply = (c) => {
+    if (c.url.pathname === '/rest/v1/categories') {
+      n++;
+      return n === 1 ? { status: 401, body: { code: 'PGRST301', message: 'JWT expired' } } : { body: [{ id: 'c1' }] };
+    }
+    return { status: 400, body: { error: 'no_session', message: 'Auth session missing!' } };
+  };
+  const cats = await api.fetchCategories();
+  assert.equal(cats.length, 1);
+  const sent = calls.slice(before).filter((c) => c.url.pathname === '/rest/v1/categories');
+  assert.equal(sent.length, 2, 'request retried once');
+  assert.equal(sent[1].headers.get('apikey'), 'test-anon-key');
+  reply = () => ({ status: 401, body: { code: 'PGRST301', message: 'JWT expired' } });
+  await assert.rejects(api.fetchSettings(), /session a expiré/);
+  ok('stale session: dropped and the request retried once; a persistent failure says to sign in again');
+}
+
 // Configuration safety
 const { projectOrigin, isSecretKey } = await vite.ssrLoadModule('/src/lib/config.js');
 assert.equal(projectOrigin('https://abc.supabase.co/rest/v1/'), 'https://abc.supabase.co');

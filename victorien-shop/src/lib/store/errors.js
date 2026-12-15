@@ -49,6 +49,9 @@ export function friendlyError(err) {
     // An update/delete filtered out by Row Level Security affects 0 rows.
     return new StoreError("Modification non enregistrée : vous n'avez peut-être pas les droits, ou l'élément n'existe plus.", 'forbidden');
   }
+  if (/jwt expired|invalid jwt|refresh token/i.test(msg) || code === 'PGRST301' || code === 'PGRST303') {
+    return new StoreError('Votre session a expiré. Reconnectez-vous.', 'session_expired');
+  }
   if (/invalid login credentials/i.test(msg)) {
     return new StoreError('E-mail ou mot de passe incorrect.', 'auth');
   }
