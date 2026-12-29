@@ -8,7 +8,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { SUPABASE_URL, SUPABASE_ANON_KEY, STORAGE_BUCKET } from '../config.js';
 import { friendlyError, StoreError } from './errors.js';
-import { optimizeImage } from './image.js';
+import { optimizeImageSet } from './image.js';
 import { slugify } from '../utils.js';
 import { normalizeEmail, checkRole } from './team.js';
 
@@ -156,17 +156,26 @@ export function createSupabaseBackend() {
       const urls = [product?.main_image, ...(product?.images || [])];
       await this.removeImages(urls);
     },
+    /**
+     * Uploads two sizes of the photo: <id>-960 and <id>-480. Only the large one is stored in the
+     * product; the site derives the small one from its name (imgAttrs) for cards and phones.
+     */
     async uploadImage(file) {
-      const blob = await optimizeImage(file);
-      const ext = blob.type === 'image/webp' ? 'webp' : 'jpg';
-      const path = `products/${new Date().getFullYear()}/${crypto.randomUUID()}.${ext}`;
-      const { error } = await sb.storage.from(STORAGE_BUCKET).upload(path, blob, {
-        contentType: blob.type,
-        cacheControl: '31536000',
-        upsert: false,
-      });
-      if (error) throw friendlyError(error);
-      return sb.storage.from(STORAGE_BUCKET).getPublicUrl(path).data.publicUrl;
+      const { large, small } = await optimizeImageSet(file);
+      const base = `products/${new Date().getFullYear()}/${crypto.randomUUID()}`;
+      const ext = (blob) => (blob.type === 'image/webp' ? 'webp' : 'jpg');
+      const put = async (path, blob) => {
+        const { error } = await sb.storage.from(STORAGE_BUCKET).upload(path, blob, {
+          contentType: blob.type,
+          cacheControl: '31536000',
+          upsert: false,
+        });
+        if (error) throw friendlyError(error);
+      };
+      const largePath = `${base}-960.${ext(large)}`;
+      await put(`${base}-480.${ext(small)}`, small);
+      await put(largePath, large);
+      return sb.storage.from(STORAGE_BUCKET).getPublicUrl(largePath).data.publicUrl;
     },
     async removeImage(url) {
       await this.removeImages([url]);
@@ -174,7 +183,9 @@ export function createSupabaseBackend() {
     async removeImages(urls) {
       const paths = urls
         .filter((u) => typeof u === 'string' && u.includes(publicPrefix))
-        .map((u) => decodeURIComponent(u.split(publicPrefix)[1]));
+        .map((u) => decodeURIComponent(u.split(publicPrefix)[1]))
+        // A photo uploaded in two sizes: delete the small one too.
+        .flatMap((path) => (/-960\.(webp|jpg)$/.test(path) ? [path, path.replace(/-960\.(webp|jpg)$/, '-480.$1')] : [path]));
       if (paths.length) await sb.storage.from(STORAGE_BUCKET).remove(paths);
     },
 

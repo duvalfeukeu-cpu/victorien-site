@@ -10,14 +10,10 @@ import { productUrl, categoryUrl } from '../lib/paths.js';
 const slug = decodeURIComponent(location.pathname.split('/')[2] || '');
 const root = $('[data-product]');
 
+// Ask for the product at the same time as the site settings (one wait instead of two on mobile data).
+const productPromise = slug ? getProductBySlug(slug).catch((e) => { console.error(e); return null; }) : Promise.resolve(null);
 const settings = await initApp();
-
-let product = null;
-try {
-  product = slug ? await getProductBySlug(slug) : null;
-} catch (e) {
-  console.error(e);
-}
+const product = await productPromise;
 
 if (!product) {
   root.innerHTML = `<div class="not-found">

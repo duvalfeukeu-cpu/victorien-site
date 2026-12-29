@@ -59,8 +59,9 @@ export const availabilityLabel = (a) => AVAILABILITY[a] || AVAILABILITY.availabl
 export function imgAttrs(url, sizes = '(min-width: 1100px) 25vw, (min-width: 760px) 33vw, 50vw') {
   const src = safeUrl(url);
   if (!src) return '';
-  if (/-960\.webp$/.test(src)) {
-    const small = src.replace(/-960\.webp$/, '-480.webp');
+  // Site photos and photos uploaded from the admin exist in two sizes: <name>-960 and <name>-480.
+  if (/-960\.(webp|jpg)$/.test(src)) {
+    const small = src.replace(/-960\.(webp|jpg)$/, '-480.$1');
     return `src="${esc(src)}" srcset="${esc(small)} 480w, ${esc(src)} 960w" sizes="${esc(sizes)}"`;
   }
   return `src="${esc(src)}"`;

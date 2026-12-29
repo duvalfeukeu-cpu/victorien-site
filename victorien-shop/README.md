@@ -152,7 +152,12 @@ Référencement et nom de domaine : voir [`docs/REFERENCEMENT.md`](docs/REFERENC
 ## 6. Images
 
 - Les photos fournies ont été recadrées (filigranes Xender et bandes noires de captures d'écran) **sans aucun filtre de couleur**, puis exportées en WebP 480/960 px et en JPEG pour les aperçus de partage : `python3 scripts/process_images.py`.
-- Les images ajoutées dans l'admin sont redimensionnées (1600 px max, WebP) **dans le navigateur** avant l'envoi.
+- Les images ajoutées dans l'admin sont redimensionnées **dans le navigateur** avant l'envoi, en deux tailles (960 et 480 px, WebP) : les vignettes et les téléphones reçoivent la petite. Les photos envoyées avant cette version restent en une seule taille : les renvoyer depuis l'admin les allège.
+
+### Données mobiles
+- Les pages publiques lisent le catalogue avec un petit lecteur (`src/lib/store/public-rest.js`, moins de 1 Ko) : la bibliothèque Supabase (58 Ko compressés) ne se charge que dans l'admin.
+- Le catalogue est gardé 5 minutes dans le navigateur du visiteur : passer d'une page à l'autre ne le retélécharge pas, et une copie plus ancienne sert de secours si le réseau coupe. Toute modification enregistrée dans l'admin efface cette copie dans le navigateur de l'administrateur ; un visiteur voit le changement au plus 5 minutes après.
+- Photos en WebP qualité 72 (couleurs inchangées), police italique retirée (82 Ko), connexion à Supabase ouverte dès le début du chargement.
 
 | Photo | Rangement |
 |---|---|
@@ -169,17 +174,17 @@ Référencement et nom de domaine : voir [`docs/REFERENCEMENT.md`](docs/REFERENC
 ## 7. Tests
 
 ```bash
-npm run test:unit                         # requêtes envoyées à Supabase (sans serveur), équipe, connexion sans e-mail (statut de l'adresse, premier mot de passe, réinitialisation), session expirée : 12 vérifications
+npm run test:unit                         # requêtes envoyées à Supabase (sans serveur), équipe, connexion sans e-mail (statut de l'adresse, premier mot de passe, réinitialisation), lecteur léger des pages publiques, session expirée : 13 vérifications
 npm run build && npm run preview &        # serveur sur :4173
 npm run test:e2e                          # Playwright : 4 appareils, 2 produits par ligne sur téléphone, menu, catalogue, admin, équipe, WhatsApp, redirections 301, données structurées (22)
-npm run test:auth                         # connexion admin avec Supabase simulé, sans e-mail : adresse refusée, premier mot de passe, mot de passe, Mon compte, réinitialisation, personne retirée (9)
+npm run test:auth                         # pages publiques légères + connexion admin avec Supabase simulé, sans e-mail : adresse refusée, premier mot de passe, mot de passe, Mon compte, réinitialisation, personne retirée (10)
 npm run test:edge                         # Edge Function SEO (serveur :4173 requis)
 npm run test:a11y                         # accessibilité axe-core (WCAG 2.1 AA), toutes les pages et l'admin, mobile et ordinateur
 npm run test:export                       # mode démo : export, publication par le script, import dans l'admin (6)
 PGHOST=… PGPORT=… PGUSER=postgres npm run test:rls   # 77 tests RLS sur PostgreSQL local (dont équipe, inscription sur invitation, compte supprimé au retrait)
 ```
 
-Audit Lighthouse (mobile, réseau lent simulé), avec l'Edge Function appliquée comme sur Netlify : performance 88 à 98 selon les pages, accessibilité, bonnes pratiques et SEO à 100, aucun décalage de mise en page (CLS 0).
+Audit Lighthouse (mobile, réseau lent simulé), avec l'Edge Function appliquée comme sur Netlify : performance 89 à 99 selon les pages (page d'accueil : 655 Ko au lieu de 1 Mo), accessibilité, bonnes pratiques et SEO à 100, aucun décalage de mise en page (CLS 0).
 
 Non couvert par les tests automatiques : la connexion réelle (Supabase Auth, e-mails de confirmation) et l'envoi réel d'images (Storage). À vérifier une fois le projet Supabase créé : créer le compte du propriétaire sur `/admin/`, ajouter un second administrateur dans Équipe et créer son compte, créer un produit avec une photo, le publier, puis le voir sur le site.
 

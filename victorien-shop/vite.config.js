@@ -100,6 +100,19 @@ function verificationTags(env) {
     .join('\n');
 }
 
+/**
+ * Opens the connection to Supabase while the page is still loading (saves a round trip on mobile
+ * data). Only the project address, never a key. Not added to the admin (it uses its own client).
+ */
+function supabasePreconnect(env) {
+  try {
+    const origin = new URL(String(env.VITE_SUPABASE_URL || '').trim()).origin;
+    return /^https:\/\/[\w.-]+$/.test(origin) ? `<link rel="preconnect" href="${origin}" crossorigin />` : '';
+  } catch {
+    return '';
+  }
+}
+
 function htmlPartials(siteUrl, verification = '') {
   return {
     name: 'victorien-html-partials',
@@ -124,7 +137,7 @@ export default defineConfig(({ mode }) => {
   const siteUrl = (env.SITE_URL || process.env.URL || 'http://localhost:4173').replace(/\/$/, '');
   return {
     appType: 'mpa',
-    plugins: [htmlPartials(siteUrl, verificationTags({ ...process.env, ...env })), cleanUrls(), preloadFonts()],
+    plugins: [htmlPartials(siteUrl, [supabasePreconnect({ ...process.env, ...env }), verificationTags({ ...process.env, ...env })].filter(Boolean).join('\n')), cleanUrls(), preloadFonts()],
     build: {
       outDir: 'dist',
       emptyOutDir: true,

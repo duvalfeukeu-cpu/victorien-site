@@ -1,4 +1,4 @@
-import { backend } from '../lib/store/index.js';
+import { backend, clearCache } from '../lib/store/index.js';
 import { isSupabaseConfigured } from '../lib/config.js';
 import { esc, toast } from '../lib/utils.js';
 import { friendlyError } from '../lib/store/errors.js';
@@ -39,7 +39,7 @@ const BRAND = `<span class="login-brand"><img src="/assets/images/brand/cv-emvor
 
 async function boot() {
   try {
-    ctx.api = await backend();
+    ctx.api = withCacheClearing(await backend());
     const session = await ctx.api.getSession();
     if (!session) return renderLogin();
     // The role comes from the database (admin_users). No role = not (or no longer) in the team.
@@ -71,6 +71,25 @@ function checkNewPassword(f) {
   if (pw.length < 8) throw new Error('Le mot de passe doit contenir au moins 8 caractères.');
   if (pw !== String(f.get('password2') || '')) throw new Error('Les deux mots de passe ne sont pas identiques.');
   return pw;
+}
+
+/**
+ * The public pages keep the catalogue in the browser for a few minutes (store/index.js). After any
+ * change saved here, that copy is cleared so the site shows the change at once in this browser.
+ */
+const WRITES = /^(save|delete|update|add|remove|upload|reset|create)/;
+function withCacheClearing(api) {
+  return new Proxy(api, {
+    get(target, key) {
+      const value = target[key];
+      if (typeof value !== 'function' || !WRITES.test(String(key))) return value;
+      return (...args) => {
+        const result = value.apply(target, args);
+        Promise.resolve(result).then(clearCache, clearCache);
+        return result;
+      };
+    },
+  });
 }
 
 const NO_ACCESS = 'Vous n’avez pas accès à l’administration : cette adresse n’a pas été ajoutée par le propriétaire du site.';

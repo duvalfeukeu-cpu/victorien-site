@@ -169,6 +169,30 @@ ok('no e-mail: address status, first password (Confirm email off), already creat
   ok('stale session: dropped and the request retried once; a persistent failure says to sign in again');
 }
 
+// Public pages: light reader (no Supabase library), same requests, same key, safe slug
+{
+  const { createPublicReader } = await vite.ssrLoadModule('/src/lib/store/public-rest.js');
+  const pub = createPublicReader();
+  reply = () => ({ body: [{ id: 'p1' }] });
+  await pub.fetchProducts();
+  assert.equal(last().url.origin + last().url.pathname, 'https://demo-project.supabase.co/rest/v1/products');
+  assert.equal(last().url.searchParams.get('status'), 'eq.published');
+  assert.equal(last().url.searchParams.get('select'), '*,category:categories(id,name,slug,branch,is_service)');
+  assert.equal(last().headers.get('apikey'), 'test-anon-key');
+  assert.equal(last().method, 'GET');
+  assert.deepEqual(await pub.fetchProductBySlug('a&status=neq.published,or=(x)'), { id: 'p1' });
+  assert.equal(last().url.searchParams.get('slug'), 'eq.a&status=neq.published,or=(x)', 'slug stays one value');
+  assert.equal(last().url.searchParams.getAll('status').length, 0, 'slug cannot add a filter');
+  reply = () => ({ body: [{ id: 1, whatsapp_number: '+237' }] });
+  assert.equal((await pub.fetchSettings()).whatsapp_number, '+237');
+  assert.equal(last().url.searchParams.get('id'), 'eq.1');
+  reply = () => ({ body: [] });
+  assert.equal(await pub.fetchProductBySlug('absent'), null);
+  reply = () => ({ status: 401, body: { message: 'Invalid API key' } });
+  await assert.rejects(pub.fetchCategories(), /Invalid API key/);
+  ok('public pages: light reader sends the same requests, a slug cannot add filters');
+}
+
 // Configuration safety
 const { projectOrigin, isSecretKey } = await vite.ssrLoadModule('/src/lib/config.js');
 assert.equal(projectOrigin('https://abc.supabase.co/rest/v1/'), 'https://abc.supabase.co');

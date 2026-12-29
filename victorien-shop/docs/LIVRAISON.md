@@ -98,9 +98,9 @@ Tout est détaillé dans [`docs/REFERENCEMENT.md`](REFERENCEMENT.md). En résum�
 | Parcours complets (4 appareils, 2 produits par ligne sur téléphone, menu, catalogue, admin, équipe, WhatsApp, redirections, données structurées) | 22/22 |
 | Accessibilité WCAG 2.1 AA (toutes les pages et l'admin, mobile et ordinateur) | aucun problème |
 | Sécurité de la base (Row Level Security, équipe, inscription sur invitation, dernier propriétaire, compte supprimé au retrait, statut d'une adresse, réinitialisation par le propriétaire) | 77/77 |
-| Connexion admin sans e-mail (adresse refusée, premier mot de passe, mot de passe, Mon compte, réinitialisation, personne retirée) | 9/9 |
+| Pages publiques légères + connexion admin sans e-mail (adresse refusée, premier mot de passe, mot de passe, Mon compte, réinitialisation, personne retirée) | 10/10 |
 | Mise à jour d'une base existante (ancienne table des administrateurs) | conversion vérifiée |
-| Requêtes envoyées à Supabase (équipe, connexion sans e-mail, session expirée, configuration) | 12/12 |
+| Requêtes envoyées à Supabase (équipe, connexion sans e-mail, lecteur public, session expirée, configuration) | 13/13 |
 | Export / import du mode démo | 6/6 |
 | Edge Function SEO (Node et Deno) | OK |
 | Essai d'injection de code (noms de produits, catégories, réglages) | rien ne s'exécute |

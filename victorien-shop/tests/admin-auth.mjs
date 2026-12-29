@@ -26,6 +26,7 @@ try {
   const accounts = { 'proprio@example.com': 'secret-proprio' }; // email -> password
   let confirmEmailOn = false; let signedIn = '';
   const calls = [];
+  const product = { id: 'p1', slug: 'bougie-test', name: 'Bougie test', status: 'published', availability: 'available', price: null, images: [], main_image: '', description: '', category_id: 'c1', created_at: '2026-01-01', category: { id: 'c1', name: 'Bougies parfumées', slug: 'bougies-parfumees', branch: 'lifestyle', is_service: false } };
   const exp = Math.floor(Date.now() / 1000) + 3600;
   const tokenFor = (email) => 'eyJhbGciOiJIUzI1NiJ9.' + Buffer.from(JSON.stringify({ sub: email, exp, role: 'authenticated', email })).toString('base64url') + '.sig';
   const userFor = (email) => ({ id: email, email, aud: 'authenticated', role: 'authenticated', email_confirmed_at: new Date().toISOString() });
@@ -56,7 +57,9 @@ try {
     if (u.pathname === '/rest/v1/rpc/admin_role') return json(team[who] || null);
     if (u.pathname === '/rest/v1/rpc/admin_team') return json(Object.entries(team).map(([email, r]) => ({ email, role: r, status: accounts[email] ? 'active' : 'invited', is_you: email === who })));
     if (u.pathname === '/rest/v1/rpc/admin_reset_account') { if (team[who] !== 'owner') return json({ code: '42501', message: 'permission denied' }, 403); delete accounts[body.p_email]; return json(null); }
-    if (u.pathname.startsWith('/rest/v1/settings')) return json({ whatsapp_number: '' });
+    if (u.pathname.startsWith('/rest/v1/settings')) return json(req.headers().accept === 'application/vnd.pgrst.object+json' ? { whatsapp_number: '' } : [{ whatsapp_number: '' }]);
+    if (u.pathname === '/rest/v1/products' && req.method() === 'GET') return json([product]);
+    if (u.pathname === '/rest/v1/categories' && req.method() === 'GET') return json([product.category]);
     if (u.pathname.startsWith('/rest/v1/')) return json([]);
     return json({});
   });
@@ -65,6 +68,18 @@ try {
   const notice = async () => (await p.locator('.login-card .notice--error').innerText()).trim();
   const continueWith = async (email) => { await p.fill('#email', email); await p.click('button[type=submit]'); };
   const signOut = async () => { await p.locator('[data-signout]').first().click(); await p.waitForSelector('.login-card'); };
+
+  // 0. Public pages on mobile data: no Supabase library, catalogue kept a few minutes in the browser.
+  const modules = []; p.on('request', (r) => modules.push(r.url()));
+  await p.goto(A + '/catalogue/', { waitUntil: 'networkidle' });
+  await p.waitForSelector('text=Bougie test');
+  assert.ok(!modules.some((m) => /@supabase|store\/supabase\.js/.test(m)), 'public page loads the Supabase library');
+  const restBefore = calls.filter((c) => c.startsWith('GET /rest/v1/')).length;
+  await p.goto(A + '/produit/bougie-test', { waitUntil: 'networkidle' });
+  await p.waitForSelector('h1:has-text("Bougie test")');
+  assert.equal(calls.filter((c) => c.startsWith('GET /rest/v1/')).length, restBefore, 'second page downloads the catalogue again');
+  assert.ok(await p.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith('cv-emvora-public-v1:'))));
+  console.log('ok - public pages: no Supabase library, second page served from the browser copy');
 
   // 1. Step 1 only asks for the address; nothing about e-mail links.
   await p.goto(A + '/admin/', { waitUntil: 'networkidle' });
@@ -116,6 +131,7 @@ try {
   await p.click('[data-confirm-ok]');
   await p.waitForFunction(() => /réinitialisé/.test(document.querySelector('[data-toast]')?.textContent || ''));
   assert.equal(accounts['soeur@example.com'], undefined);
+  assert.ok(!(await p.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith('cv-emvora-public-v1:')))), 'a change in the admin clears the public copy');
   await signOut();
   await continueWith('soeur@example.com');
   await p.waitForSelector('[data-step-current="create"]');
