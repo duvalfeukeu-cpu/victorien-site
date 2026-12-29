@@ -100,7 +100,7 @@ Copier `.env.example` en `.env` pour se connecter à Supabase en local.
 9. Les autres administrateurs (par exemple la sœur) sont ajoutés depuis l'admin : **Équipe › Ajouter un administrateur**. Chacun fait ensuite sa première connexion de la même façon. À faire sans attendre après l'ajout : tant que la personne n'a pas créé son mot de passe, quelqu'un qui connaît l'adresse pourrait le faire à sa place (la page Équipe montre alors « Compte actif » ; **Réinitialiser le mot de passe** règle le problème).
 10. **Mot de passe oublié** : un propriétaire clique sur **Réinitialiser le mot de passe** dans Équipe ; la personne en crée un nouveau à sa prochaine visite. Chacun change le sien dans **Mon compte**.
 11. **Retirer** quelqu'un dans Équipe supprime aussi son compte : son mot de passe ne fonctionne plus.
-12. Un propriétaire qui a oublié son mot de passe et qui est le seul propriétaire : dans Supabase › **Authentication › Users**, supprimer son utilisateur (il reste dans l'équipe), puis refaire la première connexion. Liste des administrateurs : `select email, role, created_at from public.admin_users order by role, created_at;` dans **SQL Editor**.
+12. Un propriétaire qui a oublié son mot de passe et qui est le seul propriétaire : dans Supabase › **Authentication › Users**, supprimer son utilisateur (il reste dans l'équipe), puis refaire la première connexion. Liste des administrateurs et de leur état, et commande « mot de passe oublié » toute prête : `supabase/equipe-et-mot-de-passe.sql` (**SQL Editor**).
 
 Rôles : **Propriétaire** (`owner`) gère tout, y compris l'équipe ; **Éditeur** (`editor`) gère seulement les produits. Il reste toujours au moins un propriétaire (contrôlé en base).
 
