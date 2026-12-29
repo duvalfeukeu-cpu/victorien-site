@@ -207,3 +207,9 @@ html:has(.admin-shell) { scroll-padding: 72px 0 150px; }
 .password-toggle svg { width: 1.25rem; height: 1.25rem; }
 /* Hide the browser's own reveal button (Edge) so there is only one eye. */
 .password-wrap input::-ms-reveal, .password-wrap input::-ms-clear { display: none; }
+
+/* Sign-in step 2: the address typed at step 1, with a link to change it */
+.login-email { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 48px; padding: 0.5rem 0.9rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--ivory); overflow-wrap: anywhere; }
+.login-email span { font-weight: 600; }
+.login-email .btn-link { flex: none; }
+.login-hint { text-align: center; }

@@ -7,7 +7,7 @@ const root = import.meta.dirname;
 /** Every public HTML page is a real file: good for SEO and for slow mobile networks. */
 const pages = {
   home: 'index.html',
-  lifestyle: 'christine-villa/index.html',
+  lifestyle: 'villa-christine/index.html',
   agriculture: 'emvora-agrifoods/index.html',
   catalog: 'catalogue/index.html',
   category: 'category/index.html',
@@ -21,7 +21,7 @@ const pages = {
 
 /** Old English addresses (first version) -> French addresses: 301, as in netlify.toml. */
 const OLD_SECTIONS = {
-  lifestyle: 'christine-villa', agriculture: 'emvora-agrifoods', product: 'produit',
+  lifestyle: 'villa-christine', 'christine-villa': 'villa-christine', agriculture: 'emvora-agrifoods', product: 'produit',
   catalog: 'catalogue', about: 'a-propos', privacy: 'confidentialite',
 };
 
@@ -30,17 +30,17 @@ function rewrite(url) {
   const [path, query = ''] = url.split('?');
   const q = query ? `?${query}` : '';
   if (/^\/produit\/[^/]+\/?$/.test(path)) return `/produit/index.html${q}`;
-  if (/^\/(christine-villa|emvora-agrifoods)\/[^/.]+\/?$/.test(path)) return `/category/index.html${q}`;
+  if (/^\/(villa-christine|emvora-agrifoods)\/[^/.]+\/?$/.test(path)) return `/category/index.html${q}`;
   if (/^\/admin\/.+/.test(path) && !path.includes('.')) return `/admin/index.html${q}`;
   return url;
 }
 
 function cleanUrls() {
   // Sections are folders: /admin -> /admin/ (Netlify does the same), so both addresses work.
-  const sections = new Set(['admin', 'christine-villa', 'emvora-agrifoods', 'catalogue', 'a-propos', 'contact', 'confidentialite']);
+  const sections = new Set(['admin', 'villa-christine', 'emvora-agrifoods', 'catalogue', 'a-propos', 'contact', 'confidentialite']);
   const middleware = (req, res, next) => {
     const [path, query] = req.url.split('?');
-    const old = path.match(/^\/(lifestyle|agriculture|product|catalog|about|privacy)(\/.*)?$/);
+    const old = path.match(/^\/(lifestyle|christine-villa|agriculture|product|catalog|about|privacy)(\/.*)?$/);
     if (old) {
       res.statusCode = 301;
       res.setHeader('Location', `/${OLD_SECTIONS[old[1]]}${old[2] || '/'}${query ? `?${query}` : ''}`);

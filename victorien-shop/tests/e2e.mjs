@@ -14,9 +14,9 @@ const require = createRequire(import.meta.url);
 const { chromium, devices } = require('playwright');
 const BASE = process.env.BASE_URL || 'http://localhost:4173';
 
-const PAGES = ['/', '/christine-villa/', '/emvora-agrifoods/', '/catalogue/', '/a-propos/', '/contact/', '/confidentialite/',
-  '/christine-villa/bougies-parfumees', '/christine-villa/mode-accessoires', '/emvora-agrifoods/services-agricoles',
-  '/emvora-agrifoods/transformation-agroalimentaire', '/christine-villa/produits-menagers-cosmetiques',
+const PAGES = ['/', '/villa-christine/', '/emvora-agrifoods/', '/catalogue/', '/a-propos/', '/contact/', '/confidentialite/',
+  '/villa-christine/bougies-parfumees', '/villa-christine/mode-accessoires', '/emvora-agrifoods/services-agricoles',
+  '/emvora-agrifoods/transformation-agroalimentaire', '/villa-christine/produits-menagers-cosmetiques',
   '/produit/bougie-bulle-rose', '/produit/tomates-fraiches', '/produit/nope', '/admin/'];
 const DEVICES = {
   'iPhone 13': devices['iPhone 13'],
@@ -110,7 +110,7 @@ for (const [name, device] of Object.entries(DEVICES)) {
   assert.equal(await page.locator('[data-featured] .pc-cat').first().textContent(), 'Bougies parfumées');
   ok('home: featured products start with scented candles');
 
-  await page.goto(`${BASE}/christine-villa/mode-accessoires`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/villa-christine/mode-accessoires`, { waitUntil: 'networkidle' });
   assert.match(await page.locator('.empty-state h3').textContent(), /bientôt/i);
   ok('empty category shows a neutral "coming soon" state (no fake products)');
 
@@ -119,7 +119,7 @@ for (const [name, device] of Object.entries(DEVICES)) {
   ok('unknown product shows a not-found state');
 
   // Old English addresses (first version) redirect permanently to the French ones (same rules as netlify.toml).
-  for (const [from, to] of [['/lifestyle/bougies-parfumees', '/christine-villa/bougies-parfumees'], ['/product/gombo-frais', '/produit/gombo-frais'],
+  for (const [from, to] of [['/lifestyle/bougies-parfumees', '/villa-christine/bougies-parfumees'], ['/christine-villa/bougies-parfumees', '/villa-christine/bougies-parfumees'], ['/product/gombo-frais', '/produit/gombo-frais'],
     ['/agriculture/', '/emvora-agrifoods/'], ['/catalog/?q=miel', '/catalogue/?q=miel'], ['/about/', '/a-propos/'], ['/privacy/', '/confidentialite/']]) {
     const res = await fetch(BASE + from, { redirect: 'manual' });
     assert.equal(res.status, 301, from);
@@ -240,7 +240,7 @@ ok('phones (320, 360, 412 px): two products per row with compact buttons');
   await page.selectOption('#t-role', 'owner');
   await page.click('[data-invite] button[type="submit"]');
   await page.waitForSelector('.item[data-email="soeur@example.com"]');
-  assert.match(await page.locator('[data-invite-help]').textContent(), /Première connexion ou mot de passe oublié/);
+  assert.match(await page.locator('[data-invite-help]').textContent(), /Taper cette adresse/);
   await page.fill('#t-email', 'soeur@example.com');
   await page.click('[data-invite] button[type="submit"]');
   await page.waitForSelector('.toast.is-visible');
@@ -282,7 +282,7 @@ if (process.env.SHOTS) {
   mkdirSync(process.env.SHOTS, { recursive: true });
   for (const [name, device] of [['mobile', DEVICES['iPhone 13']], ['desktop', DEVICES.Desktop]]) {
     const page = await newPage(device);
-    for (const path of ['/', '/christine-villa/', '/emvora-agrifoods/', '/produit/carnet-personnalise-en-resine', '/christine-villa/creations-en-resine', '/contact/', '/admin/']) {
+    for (const path of ['/', '/villa-christine/', '/emvora-agrifoods/', '/produit/carnet-personnalise-en-resine', '/villa-christine/creations-en-resine', '/contact/', '/admin/']) {
       await page.goto(BASE + path, { waitUntil: 'networkidle' });
       await page.evaluate(() => document.querySelectorAll('.reveal').forEach((el) => el.classList.add('is-in')));
       await page.waitForTimeout(700);

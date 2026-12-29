@@ -10,8 +10,8 @@ const { chromium, devices } = require('playwright');
 const axeSource = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const BASE = process.env.BASE_URL || 'http://localhost:4173';
 
-const PAGES = ['/', '/christine-villa/', '/emvora-agrifoods/', '/catalogue/', '/a-propos/', '/contact/', '/confidentialite/',
-  '/christine-villa/creations-en-resine', '/christine-villa/mode-accessoires', '/produit/carnet-personnalise-en-resine', '/404.html'];
+const PAGES = ['/', '/villa-christine/', '/emvora-agrifoods/', '/catalogue/', '/a-propos/', '/contact/', '/confidentialite/',
+  '/villa-christine/creations-en-resine', '/villa-christine/mode-accessoires', '/produit/carnet-personnalise-en-resine', '/404.html'];
 
 const browser = await chromium.launch();
 let failures = 0;

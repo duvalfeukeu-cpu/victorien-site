@@ -54,7 +54,7 @@ export const productCtaShort = (product) => (productCtaLabel(product) === 'Comma
 
 export const GENERAL_MESSAGES = {
   general: (s) => `Bonjour ${brand(s)}, je souhaite des informations sur vos produits.`,
-  lifestyle: (s) => `Bonjour ${brand(s)}, je souhaite des informations sur la boutique Christine Villa.`,
+  lifestyle: (s) => `Bonjour ${brand(s)}, je souhaite des informations sur la boutique Villa Christine.`,
   candles: (s) => `Bonjour ${brand(s)}, je souhaite des informations sur vos bougies parfumées.`,
   agriculture: (s) => `Bonjour ${brand(s)}, je souhaite des informations sur les produits EMVORA Agrifoods.`,
   services: (s) => `Bonjour ${brand(s)}, je souhaite des informations sur vos services agricoles.`,

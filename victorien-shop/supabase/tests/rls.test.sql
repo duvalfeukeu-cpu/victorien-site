@@ -158,5 +158,31 @@ set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
 select tst.expect_rows($$update public.settings set whatsapp_number = '1'$$, 0, 'a removed administrator loses access at once');
 reset role;
 
+-- Sign-in without e-mail: account status and password reset by an owner
+set role anon;
+select tst.expect_value($$select count(*) from (select public.admin_account_status('nobody@test.local') s) x where s = 'none'$$, 1, 'status: an address outside the team is refused');
+select tst.expect_value($$select count(*) from (select public.admin_account_status(' Editor@Test.local ') s) x where s = 'active'$$, 1, 'status: a member with an account types their password');
+reset role;
+insert into public.admin_users (email, role) values ('newcomer@test.local', 'editor');
+set role anon;
+select tst.expect_value($$select count(*) from (select public.admin_account_status('newcomer@test.local') s) x where s = 'invited'$$, 1, 'status: a new member creates their password');
+select tst.expect_error($$select public.admin_reset_account('editor@test.local')$$, 'a visitor cannot reset a password', '42501');
+reset role;
+insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000ee', 'newcomer@test.local');
+set role anon;
+select tst.expect_value($$select count(*) from (select public.admin_account_status('newcomer@test.local') s) x where s = 'unconfirmed'$$, 1, 'status: an unconfirmed old account is reported');
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+select tst.expect_error($$select public.admin_reset_account('newcomer@test.local')$$, 'an editor cannot reset a password', '42501');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000d';
+select tst.expect_error($$select public.admin_reset_account('sister@test.local')$$, 'an owner resets their own password from their account, not here', 'P0001');
+select tst.expect_error($$select public.admin_reset_account('stranger@test.local')$$, 'only team members can be reset', 'P0001');
+select public.admin_reset_account('Editor@Test.local');
+reset role;
+select tst.expect_value($$select count(*) from auth.users where email = 'editor@test.local'$$, 0, 'owner reset: the old password no longer works (account deleted)');
+select tst.expect_value($$select count(*) from public.admin_users where email = 'editor@test.local'$$, 1, 'owner reset: the person stays in the team');
+select tst.expect_value($$select count(*) from (select public.admin_account_status('editor@test.local') s) x where s = 'invited'$$, 1, 'owner reset: they create a new password at their next visit');
+
 \o
 \echo 'All RLS tests passed.'

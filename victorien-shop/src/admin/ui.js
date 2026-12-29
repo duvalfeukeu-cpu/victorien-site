@@ -56,7 +56,7 @@ export function confirmDialog({ title, text, okLabel = 'Supprimer' }) {
   });
 }
 
-export const branchBadge = (b) => `<span class="badge badge--${esc(b)}">${b === 'lifestyle' ? 'Christine Villa' : 'EMVORA Agrifoods'}</span>`;
+export const branchBadge = (b) => `<span class="badge badge--${esc(b)}">${b === 'lifestyle' ? 'Villa Christine' : 'EMVORA Agrifoods'}</span>`;
 export const statusBadge = (s) => `<span class="badge badge--${s === 'published' ? 'published' : 'draft'}">${s === 'published' ? 'Publié' : 'Brouillon'}</span>`;
 
 export const ROLE_LABELS = { owner: 'Propriétaire', editor: 'Éditeur' };

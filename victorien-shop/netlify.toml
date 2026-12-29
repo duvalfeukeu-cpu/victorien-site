@@ -6,14 +6,14 @@
 [build.environment]
   NODE_VERSION = "22"
 
-# ---------- Addresses in French (existing files such as /christine-villa/index.html are served first) ----------
+# ---------- Addresses in French (existing files such as /villa-christine/index.html are served first) ----------
 [[redirects]]
   from = "/produit/*"
   to = "/produit/index.html"
   status = 200
 
 [[redirects]]
-  from = "/christine-villa/*"
+  from = "/villa-christine/*"
   to = "/category/index.html"
   status = 200
 
@@ -27,10 +27,15 @@
   to = "/admin/index.html"
   status = 200
 
-# ---------- Old English addresses of the first version: permanent redirects (keeps shared links and Google) ----------
+# ---------- Older addresses (first version in English, then /christine-villa/): permanent redirects (keeps shared links and Google) ----------
+[[redirects]]
+  from = "/christine-villa/*"
+  to = "/villa-christine/:splat"
+  status = 301
+
 [[redirects]]
   from = "/lifestyle/*"
-  to = "/christine-villa/:splat"
+  to = "/villa-christine/:splat"
   status = 301
 
 [[redirects]]

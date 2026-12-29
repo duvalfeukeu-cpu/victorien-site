@@ -20,7 +20,7 @@ export async function renderProducts(view, ctx) {
     <div class="filters">
       <div class="search-field"><label class="visually-hidden" for="ps">Rechercher</label><input id="ps" type="search" placeholder="Rechercher un produit…" value="${esc(state.search)}" /></div>
       <label class="visually-hidden" for="pb">Univers</label>
-      <select class="select" id="pb" data-f="branch"><option value="">Tous les univers</option><option value="lifestyle">Christine Villa</option><option value="agriculture">EMVORA Agrifoods</option></select>
+      <select class="select" id="pb" data-f="branch"><option value="">Tous les univers</option><option value="lifestyle">Villa Christine</option><option value="agriculture">EMVORA Agrifoods</option></select>
       <label class="visually-hidden" for="pst">Statut</label>
       <select class="select" id="pst" data-f="status"><option value="">Tous les statuts</option><option value="published">Publiés</option><option value="draft">Brouillons</option></select>
       <label class="visually-hidden" for="pav">Disponibilité</label>

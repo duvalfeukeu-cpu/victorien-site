@@ -3,7 +3,7 @@
 > **Mise en ligne :** suivre [`docs/LIVRAISON.md`](docs/LIVRAISON.md). **Guide de l'administration :** [`docs/GUIDE-ADMIN.md`](docs/GUIDE-ADMIN.md).
 
 Site public **en français** de **CV-EMVORA** (*Ensemble pour une vie meilleure*), qui réunit deux maisons :
-- **Christine Villa** (univers `lifestyle`, adresses `/christine-villa/…`) : bougies parfumées, créations en résine, décoration, mode, produits ménagers et cosmétiques ;
+- **Villa Christine** (univers `lifestyle`, adresses `/villa-christine/…`) : bougies parfumées, créations en résine, décoration, mode, produits ménagers et cosmétiques ;
 - **EMVORA Agrifoods** (univers `agriculture`, adresses `/emvora-agrifoods/…`) : produits frais, production et services agricoles, transformation agroalimentaire.
 
 Le site propose un catalogue dynamique, un espace administrateur sécurisé (`/admin/`) avec **plusieurs administrateurs**, et des commandes par **WhatsApp** (pas de paiement en ligne).
@@ -47,8 +47,8 @@ En mode démo, un bandeau jaune rappelle que les modifications restent dans le n
 
 ```
 victorien-shop/
-├── index.html, christine-villa/, emvora-agrifoods/, catalogue/, a-propos/, contact/, confidentialite/, 404.html   pages publiques
-├── category/index.html     modèle des pages /christine-villa/<slug> et /emvora-agrifoods/<slug>
+├── index.html, villa-christine/, emvora-agrifoods/, catalogue/, a-propos/, contact/, confidentialite/, 404.html   pages publiques
+├── category/index.html     modèle des pages /villa-christine/<slug> et /emvora-agrifoods/<slug>
 ├── produit/index.html      modèle des pages /produit/<slug>
 │                           (toutes les adresses publiques : src/lib/paths.js ; anciennes adresses anglaises redirigées en 301)
 ├── admin/index.html        espace administrateur (/admin)
@@ -90,19 +90,17 @@ Copier `.env.example` en `.env` pour se connecter à Supabase en local.
 1. Créer un projet sur [supabase.com](https://supabase.com).
 2. **SQL Editor** : exécuter `supabase/schema.sql`, puis `supabase/seed.sql`. Les deux scripts peuvent être relancés sans risque.
 3. **SQL Editor** : ouvrir `supabase/make-owner.sql`, remplacer l'e-mail par celui du premier propriétaire, puis exécuter.
-4. **Authentication › Sign In / Providers › Email** : laisser *Allow new users to sign up* **activé** et *Confirm email* **activé**.
-   Il n'y a pas de bouton « Créer un compte » sur le site, et l'inscription reste fermée au public : un déclencheur en base (`only_invited_signups`) refuse toute adresse qui n'a pas été ajoutée dans l'équipe, même par l'API. (*Allow new users to sign up* doit rester activé pour que le lien de première connexion puisse créer le compte d'une personne invitée.)
-5. **Authentication › URL Configuration** :
-   - *Site URL* : l'adresse du site, ex. `https://cv-emvora.netlify.app` ;
-   - *Redirect URLs* : ajouter `https://<adresse-du-site>/admin/` (et `http://localhost:5173/admin/` pour travailler en local).
-   Les liens « première connexion ou mot de passe oublié » ramènent sur cette page.
-6. bis. **Envoi des e-mails (obligatoire pour l'équipe)** : sans configuration, Supabase n'envoie des e-mails **qu'aux membres du compte Supabase** (et 2 par heure). Pour que Victorien et sa sœur reçoivent leur lien, configurer un service d'envoi : **Authentication › Emails › SMTP Settings** (par exemple Brevo ou Resend, offre gratuite suffisante). Le site affiche un message explicite si ce n'est pas fait.
+4. **Authentication › Sign In / Providers › Email** : laisser *Allow new users to sign up* **activé** et **désactiver *Confirm email***.
+   Le site n'envoie **aucun e-mail** : la personne tape son adresse, puis crée son mot de passe (première fois) ou le tape (fois suivantes). Il n'y a pas d'inscription publique : un déclencheur en base (`only_invited_signups`) refuse toute adresse qui n'a pas été ajoutée dans l'équipe, même par l'API. Aucun service d'envoi d'e-mails (SMTP) n'est nécessaire.
+5. **Authentication › URL Configuration** : *Site URL* = l'adresse du site, ex. `https://cv-emvora.netlify.app` (aucun lien n'est envoyé, mais Supabase l'utilise par défaut).
 6. **Project Settings › API** : copier l'URL du projet et la clé `anon public`.
 7. **Netlify › Site configuration › Environment variables** : ajouter
    `VITE_SUPABASE_URL` et `VITE_SUPABASE_ANON_KEY`, puis relancer un déploiement.
-8. Le propriétaire ouvre `/admin/`, clique sur **Première connexion ou mot de passe oublié ?**, ouvre le lien reçu, choisit son mot de passe, puis renseigne **Réglages** (numéro WhatsApp, e-mail, ville, réseaux sociaux).
-9. Les autres administrateurs (par exemple la sœur) sont ajoutés depuis l'admin : **Équipe › Ajouter un administrateur**. Chacun fait ensuite sa première connexion de la même façon.
-10. **Retirer** quelqu'un dans Équipe supprime aussi son compte : son mot de passe ne fonctionne plus.
+8. Le propriétaire ouvre `/admin/`, tape son adresse, **Continuer**, choisit son mot de passe, puis renseigne **Réglages** (numéro WhatsApp, e-mail, ville, réseaux sociaux).
+9. Les autres administrateurs (par exemple la sœur) sont ajoutés depuis l'admin : **Équipe › Ajouter un administrateur**. Chacun fait ensuite sa première connexion de la même façon. À faire sans attendre après l'ajout : tant que la personne n'a pas créé son mot de passe, quelqu'un qui connaît l'adresse pourrait le faire à sa place (la page Équipe montre alors « Compte actif » ; **Réinitialiser le mot de passe** règle le problème).
+10. **Mot de passe oublié** : un propriétaire clique sur **Réinitialiser le mot de passe** dans Équipe ; la personne en crée un nouveau à sa prochaine visite. Chacun change le sien dans **Mon compte**.
+11. **Retirer** quelqu'un dans Équipe supprime aussi son compte : son mot de passe ne fonctionne plus.
+12. Un propriétaire qui a oublié son mot de passe et qui est le seul propriétaire : dans Supabase › **Authentication › Users**, supprimer son utilisateur (il reste dans l'équipe), puis refaire la première connexion. Liste des administrateurs : `select email, role, created_at from public.admin_users order by role, created_at;` dans **SQL Editor**.
 
 Rôles : **Propriétaire** (`owner`) gère tout, y compris l'équipe ; **Éditeur** (`editor`) gère seulement les produits. Il reste toujours au moins un propriétaire (contrôlé en base).
 
@@ -161,9 +159,9 @@ Référencement et nom de domaine : voir [`docs/REFERENCEMENT.md`](docs/REFERENC
 | Récolte de gombo | EMVORA Agrifoods › Produits frais |
 | Panier de tomates | EMVORA Agrifoods › Produits frais |
 | Champ de tomates (rangs, tuteurage) | EMVORA Agrifoods › Production agricole |
-| Bougie bulle rose | Christine Villa › Bougies parfumées |
-| Carnets, porte-clés, cadre cœur, horloge, plaque de diplôme | Christine Villa › Créations en résine |
-| Vases bois/blanc, vases anneaux | Christine Villa › Décoration intérieure |
+| Bougie bulle rose | Villa Christine › Bougies parfumées |
+| Carnets, porte-clés, cadre cœur, horloge, plaque de diplôme | Villa Christine › Créations en résine |
+| Vases bois/blanc, vases anneaux | Villa Christine › Décoration intérieure |
 | Logo CV-EMVORA | `assets-src/cv-emvora-logo.jpg` → `public/assets/images/brand/` (logo, emblème « VM » recadré, favicons, image de partage) |
 
 ---
@@ -171,14 +169,14 @@ Référencement et nom de domaine : voir [`docs/REFERENCEMENT.md`](docs/REFERENC
 ## 7. Tests
 
 ```bash
-npm run test:unit                         # requêtes envoyées à Supabase (sans serveur), équipe, lien de première connexion, session expirée : 13 vérifications
+npm run test:unit                         # requêtes envoyées à Supabase (sans serveur), équipe, connexion sans e-mail (statut de l'adresse, premier mot de passe, réinitialisation), session expirée : 12 vérifications
 npm run build && npm run preview &        # serveur sur :4173
 npm run test:e2e                          # Playwright : 4 appareils, 2 produits par ligne sur téléphone, menu, catalogue, admin, équipe, WhatsApp, redirections 301, données structurées (22)
-npm run test:auth                         # connexion admin avec Supabase simulé : pas d'inscription publique, lien e-mail, personne retirée refusée (8)
+npm run test:auth                         # connexion admin avec Supabase simulé, sans e-mail : adresse refusée, premier mot de passe, mot de passe, Mon compte, réinitialisation, personne retirée (9)
 npm run test:edge                         # Edge Function SEO (serveur :4173 requis)
 npm run test:a11y                         # accessibilité axe-core (WCAG 2.1 AA), toutes les pages et l'admin, mobile et ordinateur
 npm run test:export                       # mode démo : export, publication par le script, import dans l'admin (6)
-PGHOST=… PGPORT=… PGUSER=postgres npm run test:rls   # 66 tests RLS sur PostgreSQL local (dont équipe, inscription sur invitation, compte supprimé au retrait)
+PGHOST=… PGPORT=… PGUSER=postgres npm run test:rls   # 77 tests RLS sur PostgreSQL local (dont équipe, inscription sur invitation, compte supprimé au retrait)
 ```
 
 Audit Lighthouse (mobile, réseau lent simulé), avec l'Edge Function appliquée comme sur Netlify : performance 88 à 98 selon les pages, accessibilité, bonnes pratiques et SEO à 100, aucun décalage de mise en page (CLS 0).
@@ -198,5 +196,5 @@ Rien n'a été inventé. Ces éléments sont vides ou provisoires et se modifien
 - description des **services agricoles** réellement proposés (catégorie vide, avec un bouton *Demander des informations*) ;
 - validation de la page **Confidentialité** (`/confidentialite/`) : elle décrit le fonctionnement réel du site, mais les engagements « nous utilisons vos coordonnées seulement pour vous répondre » et « vous pouvez demander la suppression d'une conversation » doivent être confirmés par le propriétaire ; une relecture juridique selon le pays est conseillée ;
 - les adresses e-mail des administrateurs (propriétaire, sœur…) ;
-- confirmation de la répartition des activités : *Christine Villa* pour la boutique et *EMVORA Agrifoods* pour l'agriculture, déduite du logo ;
+- confirmation de la répartition des activités : *Villa Christine* pour la boutique et *EMVORA Agrifoods* pour l'agriculture, déduite du logo ;
 - confirmation pour la photo du cadre cœur, qui porte le filigrane **« KIM DECO »** et montre une cliente, et pour la plaque de diplôme, qui porte un nom réel.

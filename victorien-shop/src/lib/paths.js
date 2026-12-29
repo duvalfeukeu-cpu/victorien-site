@@ -4,12 +4,12 @@
  * The database keeps its internal branch names (lifestyle, agriculture).
  * Old English addresses (/lifestyle/, /product/…) redirect here with a 301 (netlify.toml).
  */
-export const BRANCH_SEGMENT = { lifestyle: 'christine-villa', agriculture: 'emvora-agrifoods' };
+export const BRANCH_SEGMENT = { lifestyle: 'villa-christine', agriculture: 'emvora-agrifoods' };
 export const PRODUCT_SEGMENT = 'produit';
 
 export const PAGES = {
   home: '/',
-  lifestyle: '/christine-villa/',
+  lifestyle: '/villa-christine/',
   agriculture: '/emvora-agrifoods/',
   catalog: '/catalogue/',
   about: '/a-propos/',
@@ -17,7 +17,7 @@ export const PAGES = {
   privacy: '/confidentialite/',
 };
 
-/** Internal branch name from the first part of an address ("christine-villa" -> "lifestyle"). */
+/** Internal branch name from the first part of an address ("villa-christine" -> "lifestyle"). */
 export const branchFromSegment = (segment) =>
   Object.keys(BRANCH_SEGMENT).find((b) => BRANCH_SEGMENT[b] === segment) || null;
 

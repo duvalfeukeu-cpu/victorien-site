@@ -28,12 +28,9 @@ function unwrap({ data, error }) {
 }
 
 export function createSupabaseBackend() {
-  // The e-mail link (first sign-in or forgotten password) lands on /admin/#access_token=…&type=…
-  // Read it before the client consumes the hash: the person then chooses a password.
-  let recovery = typeof location !== 'undefined' && /type=(recovery|magiclink|signup|invite)/.test(location.hash);
-  const adminUrl = () => `${location.origin}/admin/`;
+  // No e-mail is ever sent (no sign-in links), so there is nothing to read in the address bar.
   const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },
   });
 
   /**
@@ -96,36 +93,31 @@ export function createSupabaseBackend() {
       // Matched on the confirmed email of the signed-in account (see admin_role() in schema.sql).
       return await run(sb.rpc('admin_role')) ?? null;
     },
-    onAuthChange(cb) {
-      const { data } = sb.auth.onAuthStateChange((event, session) => {
-        if (event === 'PASSWORD_RECOVERY') recovery = true;
-        cb(session, event);
-      });
-      return () => data.subscription.unsubscribe();
-    },
-    /** True when the page was opened from the e-mail link: the person must choose a password. */
-    isRecovery() { return recovery; },
     /**
-     * First sign-in or forgotten password: e-mails a sign-in link. For a team member without an
-     * account yet, the account is created when the link is used. The database refuses any e-mail
-     * that the owner has not added in Équipe; that refusal is kept silent so that nobody can find
-     * out by trying which addresses belong to the team.
+     * Sign-in without e-mail, step 1: is this address in the team, and does it have a password yet?
+     * Returns 'none' | 'invited' | 'unconfirmed' | 'active' (see admin_account_status in schema.sql).
      */
-    async sendLoginLink(email) {
-      const { error } = await sb.auth.signInWithOtp({
-        email: normalizeEmail(email),
-        options: { emailRedirectTo: adminUrl(), shouldCreateUser: true },
-      });
-      if (!error) return;
-      const e = friendlyError(error);
-      if (e.code === 'not_invited') return;
-      throw e;
+    async accountStatus(email) {
+      const { data, error } = await sb.rpc('admin_account_status', { p_email: normalizeEmail(email) });
+      if (error) throw friendlyError(error);
+      return data || 'none';
+    },
+    /**
+     * First sign-in: the team member creates their password. The database refuses any address the
+     * owner has not added (only_invited_signups). Needs "Confirm email" switched off in Supabase,
+     * so that no e-mail is sent and the person is signed in straight away.
+     */
+    async createAccount(email, password) {
+      const { data, error } = await sb.auth.signUp({ email: normalizeEmail(email), password });
+      if (error) throw friendlyError(error);
+      if (!data.session) {
+        throw new StoreError("Le compte n'a pas pu être ouvert : dans Supabase › Authentication › Sign In / Providers › Email, le propriétaire doit désactiver « Confirm email ».", 'confirm_email_on');
+      }
+      return data.session;
     },
     async updatePassword(password) {
       const { error } = await sb.auth.updateUser({ password });
       if (error) throw friendlyError(error);
-      recovery = false;
-      if (location.hash) history.replaceState(null, '', location.pathname + location.search);
     },
 
     /* ---------- team (owners only, enforced by RLS) ---------- */
@@ -140,6 +132,10 @@ export function createSupabaseBackend() {
     },
     async updateAdminRole(email, role) {
       await run(sb.from('admin_users').update({ role: checkRole(role) }).eq('email', email).select('email').single());
+    },
+    /** Forgotten password: the member's account is deleted; they create a new password at their next visit. */
+    async resetAccount(email) {
+      await run(sb.rpc('admin_reset_account', { p_email: normalizeEmail(email) }));
     },
     async removeAdmin(email) {
       await run(sb.from('admin_users').delete().eq('email', email).select('email').single());

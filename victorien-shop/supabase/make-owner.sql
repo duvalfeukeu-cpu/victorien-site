@@ -1,7 +1,7 @@
 -- Make the first administrator (owner) of the site. Run once.
 -- 1. Replace the email below with the owner's email.
 -- 2. Run this in Supabase > SQL Editor.
--- 3. The owner then opens /admin/, clicks "Première connexion ou mot de passe oublié ?" and follows the e-mail link to choose a password.
+-- 3. The owner then opens /admin/, types this email, "Continuer", and chooses a password (no e-mail is sent).
 -- Other administrators are then added from the admin itself (page Équipe).
 -- Role 'owner' manages everything (catalogue, settings, team);
 -- role 'editor' manages products only.

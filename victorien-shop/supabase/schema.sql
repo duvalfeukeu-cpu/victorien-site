@@ -185,6 +185,49 @@ as $$
   order by (a.role = 'owner') desc, a.created_at;
 $$;
 
+-- Sign-in without e-mail: the login page first asks whether an address is in the team.
+-- 'none'        not added by an owner: no access
+-- 'invited'     added, no account yet: the person creates their password (sign-up, allowed by only_invited_signups)
+-- 'unconfirmed' account from an older e-mail confirmation flow, never confirmed: an owner resets it
+-- 'active'      account ready: the person types their password
+-- It tells anyone whether an address belongs to the team (needed for this sign-in flow), nothing more.
+create or replace function public.admin_account_status(p_email text)
+returns text
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select case
+    when not exists (select 1 from public.admin_users a where a.email = lower(trim(p_email))) then 'none'
+    when not exists (select 1 from auth.users u where lower(u.email) = lower(trim(p_email))) then 'invited'
+    when exists (select 1 from auth.users u where lower(u.email) = lower(trim(p_email)) and u.email_confirmed_at is null) then 'unconfirmed'
+    else 'active'
+  end;
+$$;
+
+-- Forgotten password, without e-mail: an owner deletes the member's login account (they stay in the
+-- team). At their next visit the member creates a new password, as on their first sign-in.
+create or replace function public.admin_reset_account(p_email text)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare target text := lower(trim(p_email));
+begin
+  if not public.is_owner() then
+    raise exception 'Only an owner can reset a password.' using errcode = '42501';
+  end if;
+  if not exists (select 1 from public.admin_users where email = target) then
+    raise exception 'This email is not in the team.' using errcode = 'P0001', hint = 'not_in_team';
+  end if;
+  if target = public.current_admin_email() then
+    raise exception 'Use "Changer mon mot de passe" for your own account.' using errcode = 'P0001', hint = 'own_account';
+  end if;
+  delete from auth.users where lower(email) = target;
+end $$;
+
 revoke all on function public.admin_role() from public;
 revoke all on function public.is_admin() from public;
 revoke all on function public.is_owner() from public;
@@ -192,6 +235,10 @@ revoke all on function public.current_admin_email() from public;
 revoke all on function public.admin_team() from public;
 grant execute on function public.admin_role(), public.is_admin(), public.is_owner(), public.current_admin_email() to anon, authenticated;
 grant execute on function public.admin_team() to authenticated;
+revoke all on function public.admin_account_status(text) from public;
+revoke all on function public.admin_reset_account(text) from public;
+grant execute on function public.admin_account_status(text) to anon, authenticated;
+grant execute on function public.admin_reset_account(text) to authenticated;
 
 -- ---------------------------------------------------------------------
 -- updated_at helper

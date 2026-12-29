@@ -15,7 +15,7 @@ update public.categories set name = 'Production agricole', slug = 'production-ag
 update public.categories set name = 'Services agricoles', slug = 'services-agricoles', description = 'Les services agricoles proposés par EMVORA Agrifoods. Contactez-nous pour parler de votre besoin.', sort_order = 3 where id = 'c0000000-0000-4000-8000-000000000007' and slug = 'agricultural-services';
 
 -- New categories from the logo (empty: no invented products)
-insert into public.categories (id, name, slug, branch, description, cover_image, is_service, sort_order) values ('c0000000-0000-4000-8000-000000000008', 'Produits ménagers & cosmétiques', 'produits-menagers-cosmetiques', 'lifestyle', 'Produits ménagers et cosmétiques Christine Villa.', null, false, 5) on conflict (id) do nothing;
+insert into public.categories (id, name, slug, branch, description, cover_image, is_service, sort_order) values ('c0000000-0000-4000-8000-000000000008', 'Produits ménagers & cosmétiques', 'produits-menagers-cosmetiques', 'lifestyle', 'Produits ménagers et cosmétiques Villa Christine.', null, false, 5) on conflict (id) do nothing;
 insert into public.categories (id, name, slug, branch, description, cover_image, is_service, sort_order) values ('c0000000-0000-4000-8000-000000000009', 'Transformation agroalimentaire', 'transformation-agroalimentaire', 'agriculture', 'Produits agricoles transformés par EMVORA Agrifoods.', null, false, 4) on conflict (id) do nothing;
 
 -- Starter products (only rows still carrying their original slug; prices, photos and status are kept)

@@ -9,7 +9,7 @@ export async function renderDashboard(view, ctx) {
     ['Publiés', count((x) => x.status === 'published'), '#/products?status=published'],
     ['Brouillons', count((x) => x.status !== 'published'), '#/products?status=draft'],
     ['Indisponibles', count((x) => x.availability === 'unavailable'), '#/products?availability=unavailable'],
-    ['Christine Villa', count((x) => x.branch === 'lifestyle'), '#/products?branch=lifestyle', 'lifestyle'],
+    ['Villa Christine', count((x) => x.branch === 'lifestyle'), '#/products?branch=lifestyle', 'lifestyle'],
     ['EMVORA Agrifoods', count((x) => x.branch === 'agriculture'), '#/products?branch=agriculture'],
   ];
   const s = ctx.settings;
@@ -48,5 +48,10 @@ export async function renderDashboard(view, ctx) {
       <h2>Informations publiques à compléter</h2>
       <ul class="checklist">${checks.map(([label, ok]) => `<li><span class="dot ${ok ? 'ok' : ''}" aria-hidden="true">${ok ? '✓' : ''}</span>${esc(label)}${ok ? '' : ' <span class="visually-hidden">(manquant)</span>'}</li>`).join('')}</ul>
       <p class="product-note mt-2"><a class="link-arrow" href="#/settings">Compléter les réglages →</a></p>
-    </section>` : ''}`;
+    </section>` : ''}
+    <section class="panel">
+      <h2>Mon compte</h2>
+      <p class="product-note">Connecté avec <strong>${esc(ctx.email)}</strong>.</p>
+      <p class="product-note mt-2"><a class="link-arrow" href="#/account">Changer mon mot de passe →</a></p>
+    </section>`;
 }

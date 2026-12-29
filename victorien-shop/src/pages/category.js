@@ -5,7 +5,7 @@ import { $, esc, imgAttrs, setMeta, setJsonLd } from '../lib/utils.js';
 import { BRANCHES } from '../lib/config.js';
 import { branchFromSegment, categoryUrl } from '../lib/paths.js';
 
-// URL: /christine-villa/<slug> or /emvora-agrifoods/<slug>
+// URL: /villa-christine/<slug> or /emvora-agrifoods/<slug>
 const [, segment, rawSlug] = location.pathname.split('/');
 const branch = branchFromSegment(segment);
 const slug = decodeURIComponent(rawSlug || '');

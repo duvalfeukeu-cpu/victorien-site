@@ -40,23 +40,16 @@ const BRAND = `<span class="login-brand"><img src="/assets/images/brand/cv-emvor
 async function boot() {
   try {
     ctx.api = await backend();
-    // An expired or already used e-mail link comes back as #error=…&error_code=otp_expired.
-    if (/error_code=/.test(location.hash)) {
-      history.replaceState(null, '', location.pathname);
-      return renderLogin('link', { error: 'Ce lien n’est plus valable : il a expiré ou a déjà été utilisé. Demandez-en un nouveau ci-dessous.' });
-    }
     const session = await ctx.api.getSession();
     if (!session) return renderLogin();
     // The role comes from the database (admin_users). No role = not (or no longer) in the team.
     ctx.role = await ctx.api.getRole();
     // An expired or deleted sign-in is dropped by getRole(): ask to sign in again.
-    if (!ctx.role && !(await ctx.api.getSession())) return renderLogin('signin', { info: 'Votre session a expiré. Reconnectez-vous.' });
+    if (!ctx.role && !(await ctx.api.getSession())) return renderLogin('email', { info: 'Votre session a expiré. Reconnectez-vous.' });
     if (!ctx.role) {
       await ctx.api.signOut();
-      return renderLogin('signin', { error: 'Cette adresse n’a pas (ou plus) accès à l’administration. Seul le propriétaire du site peut vous ajouter dans Équipe.' });
+      return renderLogin('email', { error: NO_ACCESS });
     }
-    // Opened from the e-mail link (first sign-in or forgotten password): choose a password first.
-    if (ctx.api.isRecovery()) return renderNewPassword();
     ctx.email = session.user?.email || '';
     await ctx.reload();
     renderShell();
@@ -80,92 +73,114 @@ function checkNewPassword(f) {
   return pw;
 }
 
+const NO_ACCESS = 'Vous n’avez pas accès à l’administration : cette adresse n’a pas été ajoutée par le propriétaire du site.';
+
 /**
- * Sign-in screen. There is no "create an account" button: the owner first adds the person's
- * e-mail in Équipe; that person then asks for an e-mail link (mode "link") to choose a password.
- * The database refuses any account for an e-mail that is not in the team.
+ * Sign-in without e-mail, in two steps:
+ *  1. "email": the person types their address; the database says whether it is in the team.
+ *  2. "password" (account already created) or "create" (first visit: choose a password).
+ * Addresses the owner has not added in Équipe get NO_ACCESS; the database also refuses them on its
+ * own (only_invited_signups, RLS), whatever is done in the browser.
  */
-function renderLogin(mode = 'signin', { error = '', info = '', email = '' } = {}) {
+function renderLogin(step = 'email', { error = '', info = '', email = '' } = {}) {
   const demo = !isSupabaseConfigured;
-  if (demo) mode = 'signin';
-  const titles = {
-    signin: ['Connexion', 'Gérez les produits, les catégories, l’équipe et les réglages du site.'],
-    link: ['Première connexion ou mot de passe oublié', 'Indiquez l’adresse e-mail que le propriétaire a ajoutée dans Équipe. Vous recevrez un lien pour choisir votre mot de passe.'],
+  if (demo) step = 'email';
+  const screens = {
+    email: ['Connexion', 'Indiquez l’adresse e-mail que le propriétaire du site a ajoutée dans Équipe.', 'Continuer'],
+    password: ['Connexion', 'Tapez votre mot de passe.', 'Se connecter'],
+    create: ['Créer votre mot de passe', 'Première connexion : choisissez le mot de passe que vous utiliserez à chaque fois.', 'Créer mon mot de passe et entrer'],
   };
-  const [title, lead] = titles[mode];
-  const submitLabel = demo ? 'Entrer en mode démo' : { signin: 'Se connecter', link: 'Recevoir le lien par e-mail' }[mode];
+  const [title, lead, submitLabel] = screens[step];
+  const emailField = step === 'email'
+    ? `<div class="field"><label for="email">Adresse e-mail</label><input class="input" id="email" name="email" type="email" autocomplete="username" inputmode="email" value="${esc(email)}" required /></div>`
+    : `<div class="field"><span class="label">Adresse e-mail</span><div class="login-email"><span>${esc(email)}</span><button type="button" class="btn-link" data-step="email">Modifier</button></div>
+       <input type="hidden" name="email" value="${esc(email)}" autocomplete="username" /></div>`;
   root.innerHTML = `
     <main class="login-wrap">
-      <form class="login-card" data-login novalidate>
+      <form class="login-card" data-login data-step-current="${step}" novalidate>
         ${BRAND}
-        <div><h1>${title}</h1><p class="product-note">${lead}</p></div>
+        <div><h1>${title}</h1><p class="product-note">${demo ? 'Gérez les produits, les catégories, l’équipe et les réglages du site.' : lead}</p></div>
         ${demo ? `<p class="notice notice--warn"><strong>Mode démo.</strong> Supabase n’est pas encore connecté : les modifications sont enregistrées dans ce navigateur uniquement et ne sont pas visibles des visiteurs. Voir README › Supabase pour passer en ligne.</p>` : ''}
         ${error ? `<p class="notice notice--error" role="alert">${esc(error)}</p>` : ''}
         ${info ? `<p class="notice" role="status">${esc(info)}</p>` : ''}
-        ${demo ? '' : `
-        <div class="field"><label for="email">Adresse e-mail</label><input class="input" id="email" name="email" type="email" autocomplete="username" value="${esc(email)}" required /></div>
-        ${mode === 'signin' ? `<div class="field"><label for="password">Mot de passe</label><input class="input" id="password" name="password" type="password" autocomplete="current-password" required /></div>` : ''}
-`}
-        <button class="btn btn-primary btn-block" type="submit">${submitLabel}</button>
-        ${demo ? '' : mode === 'signin'
-          ? '<button type="button" class="btn-link" data-mode="link">Première connexion ou mot de passe oublié ?</button>'
-          : '<button type="button" class="btn-link" data-mode="signin">← Retour à la connexion</button>'}
+        ${demo ? '' : emailField}
+        ${step === 'password' ? `<div class="field"><label for="password">Mot de passe</label><input class="input" id="password" name="password" type="password" autocomplete="current-password" required /></div>` : ''}
+        ${step === 'create' ? passwordFields('new-password') : ''}
+        <button class="btn btn-primary btn-block" type="submit">${demo ? 'Entrer en mode démo' : submitLabel}</button>
+        ${step === 'password' ? '<p class="hint login-hint">Mot de passe oublié ? Demandez au propriétaire du site de le réinitialiser dans <strong>Équipe</strong> : vous pourrez ensuite en créer un nouveau ici.</p>' : ''}
         <a class="link-arrow" href="/">← Retour au site</a>
       </form>
     </main>`;
   const form = root.querySelector('[data-login]');
   addPasswordToggles(form);
-  root.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => {
-    renderLogin(b.dataset.mode, { email: form.email?.value || email });
+  form.querySelector('[data-step]')?.addEventListener('click', () => {
+    renderLogin('email', { email });
     root.querySelector('#email')?.focus();
-  }));
+  });
+  (form.querySelector('#password') || form.querySelector('#email'))?.focus({ preventScroll: true });
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = form.querySelector('button[type="submit"]');
     btn.disabled = true;
     btn.textContent = 'Un instant…';
     const f = new FormData(form);
-    const mail = String(f.get('email') || '').trim();
+    const mail = String(f.get('email') || '').trim().toLowerCase();
     try {
-      if (!demo && !mail) throw new Error('Indiquez votre adresse e-mail.');
-      if (mode === 'link') {
-        await ctx.api.sendLoginLink(mail);
-        // Same answer whether or not the address is in the team (nothing to learn by trying).
-        return renderLogin('signin', { email: mail, info: 'Si cette adresse fait partie de l’équipe, un e-mail vient de vous être envoyé. Ouvrez le lien qu’il contient pour choisir votre mot de passe (pensez à regarder dans les courriers indésirables).' });
+      if (demo) {
+        await ctx.api.signIn('', '');
+        return await boot();
       }
-      if (!demo && !f.get('password')) throw new Error('Indiquez votre mot de passe.');
-      await ctx.api.signIn(mail, String(f.get('password') || ''));
+      if (!mail) throw new Error('Indiquez votre adresse e-mail.');
+      if (step === 'email') {
+        const status = await ctx.api.accountStatus(mail);
+        if (status === 'none') return renderLogin('email', { email: mail, error: NO_ACCESS });
+        if (status === 'unconfirmed') {
+          return renderLogin('email', { email: mail, error: 'Ce compte vient de l’ancienne connexion par e-mail et n’a jamais été confirmé. Demandez au propriétaire de cliquer sur « Réinitialiser le mot de passe » dans Équipe, puis revenez créer votre mot de passe.' });
+        }
+        return renderLogin(status === 'invited' ? 'create' : 'password', { email: mail });
+      }
+      if (step === 'create') {
+        await ctx.api.createAccount(mail, checkNewPassword(f));
+        toast('Mot de passe créé. Bienvenue !');
+        return await boot();
+      }
+      if (!f.get('password')) throw new Error('Indiquez votre mot de passe.');
+      await ctx.api.signIn(mail, String(f.get('password')));
       await boot();
     } catch (err) {
-      renderLogin(mode, { email: mail, error: friendlyError(err).message });
+      const e2 = friendlyError(err);
+      // Someone created the password in the meantime: ask for it instead.
+      renderLogin(e2.code === 'exists' ? 'password' : step, { email: mail, error: e2.message });
     }
   });
 }
 
-function renderNewPassword(error = '') {
-  root.innerHTML = `
-    <main class="login-wrap">
-      <form class="login-card" data-newpw novalidate>
-        ${BRAND}
-        <div><h1>Nouveau mot de passe</h1><p class="product-note">Choisissez le mot de passe que vous utiliserez pour vous connecter.</p></div>
-        ${error ? `<p class="notice notice--error" role="alert">${esc(error)}</p>` : ''}
-        ${passwordFields('new-password')}
-        <button class="btn btn-primary btn-block" type="submit">Enregistrer et continuer</button>
-      </form>
-    </main>`;
-  addPasswordToggles(root);
-  root.querySelector('[data-newpw]').addEventListener('submit', async (e) => {
+/** "Mon compte": the signed-in person changes their own password (no e-mail needed). */
+function renderAccount(view) {
+  view.innerHTML = `
+    <div class="admin-head"><div><h1>Mon compte</h1><p>${esc(ctx.email)} · ${esc(roleLabel(ctx.role))}</p></div></div>
+    <form class="panel form-grid" data-newpw novalidate>
+      <h2>Changer mon mot de passe</h2>
+      ${passwordFields('new-password').replace('>Mot de passe<', '>Nouveau mot de passe<')}
+      <div class="toolbar-row toolbar-row--end"><button class="btn btn-primary btn-sm" type="submit">Enregistrer le mot de passe</button></div>
+    </form>`;
+  addPasswordToggles(view);
+  const form = view.querySelector('[data-newpw]');
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const btn = e.target.querySelector('button[type="submit"]');
+    const btn = form.querySelector('button[type="submit"]');
     btn.disabled = true;
     try {
-      await ctx.api.updatePassword(checkNewPassword(new FormData(e.target)));
+      await ctx.api.updatePassword(checkNewPassword(new FormData(form)));
+      form.reset();
       toast('Mot de passe enregistré.');
-      await boot();
     } catch (err) {
-      renderNewPassword(friendlyError(err).message);
+      toast(friendlyError(err).message);
+    } finally {
+      btn.disabled = false;
     }
   });
+  return null;
 }
 
 async function signOut() {
@@ -238,6 +253,7 @@ async function route() {
       case 'categories': destroyView = await renderCategories(view, ctx); break;
       case 'team': destroyView = await renderTeam(view, ctx); break;
       case 'settings': destroyView = await renderSettings(view, ctx, param); break;
+      case 'account': destroyView = renderAccount(view); break;
       default: destroyView = await renderDashboard(view, ctx);
     }
   } catch (e) {

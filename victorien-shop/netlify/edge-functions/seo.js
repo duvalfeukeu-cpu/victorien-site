@@ -1,7 +1,7 @@
 /**
  * Netlify Edge Function: server-side SEO for dynamic pages.
  *
- * Product (/produit/<slug>) and category (/christine-villa/<slug>, /emvora-agrifoods/<slug>)
+ * Product (/produit/<slug>) and category (/villa-christine/<slug>, /emvora-agrifoods/<slug>)
  * pages are rendered in the browser from the database. Search engines and
  * WhatsApp / Facebook link previews need the title, description and image in
  * the HTML itself, so this function fills the <!--SEO--> block of the template
@@ -15,7 +15,7 @@
 
 import { PRODUCT_SEGMENT, branchFromSegment, branchUrl, categoryUrl, productUrl } from '../../src/lib/paths.js';
 
-const BRANCH_LABEL = { lifestyle: 'Christine Villa', agriculture: 'EMVORA Agrifoods' };
+const BRANCH_LABEL = { lifestyle: 'Villa Christine', agriculture: 'EMVORA Agrifoods' };
 const ZERO_DECIMAL = new Set(['XAF', 'XOF', 'NGN', 'GHS', 'KES', 'JPY']);
 
 const env = (name) => {
@@ -188,7 +188,7 @@ export function buildCategorySeo(c, origin) {
 export default async function seo(request, context) {
   const url = new URL(request.url);
   const parts = url.pathname.split('/').filter(Boolean);
-  // Only /produit/<slug>, /christine-villa/<slug>, /emvora-agrifoods/<slug>; everything else passes through.
+  // Only /produit/<slug>, /villa-christine/<slug>, /emvora-agrifoods/<slug>; everything else passes through.
   if (parts.length !== 2 || parts[1].includes('.')) return undefined;
   const [section, rawSlug] = parts;
   const branch = branchFromSegment(section);
@@ -228,5 +228,5 @@ export default async function seo(request, context) {
 }
 
 export const config = {
-  path: ['/produit/*', '/christine-villa/*', '/emvora-agrifoods/*'],
+  path: ['/produit/*', '/villa-christine/*', '/emvora-agrifoods/*'],
 };

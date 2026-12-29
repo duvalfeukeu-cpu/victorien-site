@@ -41,7 +41,7 @@ Vérifié : avec cette variable, tous les boutons *Commander sur WhatsApp* et *D
 Sur le site en ligne, avec un vrai téléphone :
 
 - [ ] L'accueil affiche le logo et « Ensemble pour une vie meilleure ». Le menu mobile s'ouvre et se ferme.
-- [ ] *Christine Villa* : les bougies sont en tête et les catégories s'ouvrent.
+- [ ] *Villa Christine* : les bougies sont en tête et les catégories s'ouvrent.
 - [ ] *EMVORA Agrifoods* : gombo, tomates, production de tomates.
 - [ ] Une fiche produit : la galerie photo fonctionne, et **Commander sur WhatsApp** ouvre WhatsApp avec le nom du produit.
 - [ ] *Tous les produits* : la recherche « gombo » trouve le gombo, et les filtres fonctionnent.
@@ -67,11 +67,10 @@ En mode démo, il n'y a pas de vrais comptes : chacun travaille dans son propre 
 Suivre `README.md` › section 4. En résumé :
 1. Exécuter `schema.sql`, puis `seed.sql`, puis `make-owner.sql` avec l'e-mail du propriétaire.
 2. Dans Supabase › Authentication :
-   - laisser **les inscriptions activées** et **la confirmation de l'e-mail activée** ;
-   - renseigner **Site URL** et **Redirect URLs** (`https://<site>/admin/`) ;
-   - configurer l'envoi d'e-mails (**Emails › SMTP Settings**, ex. Brevo ou Resend) : sans cela, Supabase n'écrit qu'aux membres du compte Supabase.
+   - laisser **les inscriptions activées** et **désactiver « Confirm email »** (aucun e-mail n'est envoyé par le site) ;
+   - renseigner **Site URL**.
 3. Ajouter `VITE_SUPABASE_URL` et `VITE_SUPABASE_ANON_KEY` dans Netlify, puis redéployer.
-4. Le propriétaire ouvre `/admin/`, clique sur **Première connexion ou mot de passe oublié ?**, ouvre le lien reçu et choisit son mot de passe.
+4. Le propriétaire ouvre `/admin/`, tape son adresse, **Continuer**, puis choisit son mot de passe.
 5. Il ajoute sa sœur dans **Équipe** (rôle *Propriétaire* ou *Éditeur*), puis lui envoie les instructions par WhatsApp en un clic. Elle fait sa première connexion de la même façon.
 
 Il n'y a pas de bouton « Créer un compte » : seules les adresses ajoutées dans Équipe peuvent entrer (contrôle fait dans la base de données). Retirer quelqu'un supprime son compte.
@@ -98,10 +97,10 @@ Tout est détaillé dans [`docs/REFERENCEMENT.md`](REFERENCEMENT.md). En résum�
 |---|---|
 | Parcours complets (4 appareils, 2 produits par ligne sur téléphone, menu, catalogue, admin, équipe, WhatsApp, redirections, données structurées) | 22/22 |
 | Accessibilité WCAG 2.1 AA (toutes les pages et l'admin, mobile et ordinateur) | aucun problème |
-| Sécurité de la base (Row Level Security, équipe, inscription sur invitation, dernier propriétaire, compte supprimé au retrait) | 66/66 |
-| Connexion admin (pas d'inscription publique, lien e-mail, personne retirée refusée) | 8/8 |
+| Sécurité de la base (Row Level Security, équipe, inscription sur invitation, dernier propriétaire, compte supprimé au retrait, statut d'une adresse, réinitialisation par le propriétaire) | 77/77 |
+| Connexion admin sans e-mail (adresse refusée, premier mot de passe, mot de passe, Mon compte, réinitialisation, personne retirée) | 9/9 |
 | Mise à jour d'une base existante (ancienne table des administrateurs) | conversion vérifiée |
-| Requêtes envoyées à Supabase (équipe, lien de première connexion, session expirée, configuration) | 13/13 |
+| Requêtes envoyées à Supabase (équipe, connexion sans e-mail, session expirée, configuration) | 12/12 |
 | Export / import du mode démo | 6/6 |
 | Edge Function SEO (Node et Deno) | OK |
 | Essai d'injection de code (noms de produits, catégories, réglages) | rien ne s'exécute |

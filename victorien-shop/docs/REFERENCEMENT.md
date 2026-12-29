@@ -4,7 +4,7 @@
 
 | Élément | Détail |
 |---|---|
-| Adresses en français, avec les noms des marques | `/christine-villa/`, `/emvora-agrifoods/`, `/produit/<nom>`, `/catalogue/`, `/a-propos/`, `/contact/`, `/confidentialite/` |
+| Adresses en français, avec les noms des marques | `/villa-christine/`, `/emvora-agrifoods/`, `/produit/<nom>`, `/catalogue/`, `/a-propos/`, `/contact/`, `/confidentialite/` |
 | Anciennes adresses (première version en anglais) | redirigées définitivement (301) vers les nouvelles : un lien déjà partagé continue de marcher |
 | Titre et description propres à chaque page | y compris chaque produit et chaque catégorie, préparés côté serveur (Edge Function Netlify) pour Google, WhatsApp et Facebook |
 | Aperçu des liens partagés | image, titre et description sur WhatsApp, Facebook, etc. |
@@ -30,8 +30,7 @@ Tout le site suit **une seule adresse** : celle que Netlify déclare comme domai
 3. Vérifier que le nouveau domaine est le **Primary domain**. Netlify redirige alors automatiquement `cv-emvora.netlify.app` et `www.` vers lui.
 4. **Deploys › Trigger deploy › Deploy site** : le sitemap, `robots.txt`, les adresses canoniques et les aperçus prennent la nouvelle adresse.
 5. **Supabase › Authentication › URL Configuration** :
-   - *Site URL* : `https://cv-emvora.com` (le nouveau domaine) ;
-   - *Redirect URLs* : ajouter `https://cv-emvora.com/admin/` (garder l'ancienne adresse quelques semaines).
+   - *Site URL* : `https://cv-emvora.com` (le nouveau domaine).
 6. Mettre la nouvelle adresse partout où le site est cité : bio Instagram / TikTok, page Facebook, profil WhatsApp Business, fiche Google (section 4).
 
 ---

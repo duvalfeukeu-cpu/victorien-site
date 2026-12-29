@@ -35,7 +35,7 @@ export async function renderCategories(view, ctx) {
         <button class="btn btn-primary" data-act="new">${adminIcons.plus}Ajouter une catégorie</button>
       </div>
       ${editing ? formHtml(editing) : ''}
-      ${group('lifestyle', 'Christine Villa')}
+      ${group('lifestyle', 'Villa Christine')}
       ${group('agriculture', 'EMVORA Agrifoods')}`;
     if (editing) bindForm();
   }
@@ -48,7 +48,7 @@ export async function renderCategories(view, ctx) {
         <div class="field"><label for="c-slug">Slug</label><input class="input" id="c-slug" name="slug" maxlength="80" value="${esc(c.slug || '')}" /><p class="hint">Laissez vide pour le créer à partir du nom.</p></div>
         <div class="field">
           <label for="c-branch">Univers *</label>
-          <select id="c-branch" name="branch"><option value="lifestyle" ${c.branch !== 'agriculture' ? 'selected' : ''}>Christine Villa</option><option value="agriculture" ${c.branch === 'agriculture' ? 'selected' : ''}>EMVORA Agrifoods</option></select>
+          <select id="c-branch" name="branch"><option value="lifestyle" ${c.branch !== 'agriculture' ? 'selected' : ''}>Villa Christine</option><option value="agriculture" ${c.branch === 'agriculture' ? 'selected' : ''}>EMVORA Agrifoods</option></select>
           ${c.id ? '<p class="hint">Changer d’univers déplace aussi les produits de cette catégorie.</p>' : ''}
         </div>
         <div class="field"><label for="c-order">Ordre d’affichage</label><input class="input" id="c-order" name="sort_order" type="number" step="1" value="${Number(c.sort_order ?? 0)}" /></div>

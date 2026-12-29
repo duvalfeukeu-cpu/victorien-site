@@ -42,6 +42,6 @@ export const FALLBACK_WHATSAPP = (import.meta.env.VITE_DEFAULT_WHATSAPP || '').t
 
 export const STORAGE_BUCKET = 'product-images';
 export const BRANCHES = {
-  lifestyle: { label: 'Christine Villa', short: 'Christine Villa', path: branchUrl('lifestyle') },
+  lifestyle: { label: 'Villa Christine', short: 'Villa Christine', path: branchUrl('lifestyle') },
   agriculture: { label: 'EMVORA Agrifoods', short: 'EMVORA Agrifoods', path: branchUrl('agriculture') },
 };

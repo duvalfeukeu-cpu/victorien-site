@@ -122,10 +122,9 @@ export function createLocalBackend() {
       await getDb();
       return team().find((m) => m.email === DEMO_EMAIL)?.role ?? 'owner';
     },
-    onAuthChange() { return () => {}; },
-    isRecovery() { return false; },
-    async sendLoginLink() {
-      throw new StoreError("En mode démo, il n'y a pas de mot de passe : cliquez simplement sur « Se connecter ».", 'demo');
+    async accountStatus() { return 'active'; },
+    async createAccount() {
+      throw new StoreError("En mode démo, il n'y a pas de vrais comptes : cliquez simplement sur « Entrer en mode démo ».", 'demo');
     },
     async updatePassword() { /* nothing to change in demo mode */ },
 
@@ -148,6 +147,7 @@ export function createLocalBackend() {
       db.team = next;
       persist();
     },
+    async resetAccount() { requireOwner(); /* demo: there are no real passwords */ },
     async removeAdmin(email) {
       requireOwner();
       const next = team().filter((m) => m.email !== email);

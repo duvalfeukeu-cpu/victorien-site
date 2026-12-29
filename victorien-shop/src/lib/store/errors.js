@@ -12,20 +12,26 @@ export function friendlyError(err) {
   if (err instanceof StoreError) return err;
   const code = err.code || '';
   const msg = err.message || String(err);
-  if (code === 'email_address_not_authorized' || /email address .*not authorized/i.test(msg)) {
-    return new StoreError("Supabase n'a pas pu envoyer l'e-mail : sans service d'envoi configuré, il n'écrit qu'aux membres du compte Supabase. Le propriétaire doit configurer l'envoi d'e-mails (SMTP) dans Supabase : voir le guide de mise en ligne.", 'email_not_authorized');
-  }
   if (/database error saving new user|has not been invited/i.test(msg)) {
-    return new StoreError("Cette adresse n'a pas été invitée. Demandez au propriétaire du site de l'ajouter dans Équipe, puis réessayez.", 'not_invited');
+    return new StoreError("Vous n'avez pas accès à l'administration : cette adresse n'a pas été ajoutée par le propriétaire du site.", 'not_invited');
+  }
+  if (err.hint === 'own_account') {
+    return new StoreError('Pour votre propre compte, utilisez « Changer mon mot de passe ».', 'own_account');
+  }
+  if (err.hint === 'not_in_team') {
+    return new StoreError("Cette adresse ne fait pas partie de l'équipe.", 'not_in_team');
+  }
+  if (/signups? not allowed|signup is disabled/i.test(msg)) {
+    return new StoreError("Les nouveaux comptes sont désactivés dans Supabase : le propriétaire doit activer « Allow new users to sign up » (Authentication › Sign In / Providers).", 'signup_disabled');
   }
   if (/at least one owner/i.test(msg) || err.hint === 'last_owner') {
     return new StoreError('Il doit toujours rester au moins un propriétaire.', 'last_owner');
   }
-  if (/user already registered|already been registered/i.test(msg)) {
-    return new StoreError('Un compte existe déjà pour cette adresse. Connectez-vous, ou utilisez « Première connexion ou mot de passe oublié ? ».', 'exists');
+  if (/user already registered|already been registered|user_already_exists/i.test(msg) || code === 'user_already_exists') {
+    return new StoreError('Un mot de passe existe déjà pour cette adresse : tapez-le pour vous connecter. Oublié ? Le propriétaire peut le réinitialiser dans Équipe.', 'exists');
   }
   if (/email not confirmed/i.test(msg)) {
-    return new StoreError("Votre adresse n'est pas encore confirmée : ouvrez le lien reçu par e-mail, puis connectez-vous.", 'unconfirmed');
+    return new StoreError("Ce compte n'a jamais été confirmé. Demandez au propriétaire de cliquer sur « Réinitialiser le mot de passe » dans Équipe, puis créez votre mot de passe.", 'unconfirmed');
   }
   if (/password should be at least|weak password|password is too weak/i.test(msg)) {
     return new StoreError('Mot de passe trop faible : au moins 8 caractères, avec des lettres et des chiffres.', 'weak_password');
@@ -56,7 +62,7 @@ export function friendlyError(err) {
     return new StoreError('Votre session a expiré. Reconnectez-vous.', 'session_expired');
   }
   if (/invalid login credentials/i.test(msg)) {
-    return new StoreError('E-mail ou mot de passe incorrect.', 'auth');
+    return new StoreError('Mot de passe incorrect. Oublié ? Le propriétaire peut le réinitialiser dans Équipe.', 'auth');
   }
   if (/failed to fetch|network/i.test(msg)) {
     return new StoreError('Problème de connexion. Vérifiez votre réseau et réessayez.', 'network');

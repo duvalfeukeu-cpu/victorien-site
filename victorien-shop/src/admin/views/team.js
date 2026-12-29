@@ -4,8 +4,8 @@ import { adminIcons, confirmDialog, roleLabel } from '../ui.js';
 
 const STATUS = {
   active: ['Compte actif', 'active'],
-  unconfirmed: ['E-mail à confirmer', 'pending'],
-  invited: ['Pas encore de compte', 'pending'],
+  unconfirmed: ['À réinitialiser', 'pending'],
+  invited: ['Mot de passe pas encore créé', 'pending'],
 };
 
 const adminLink = () => `${location.origin}/admin/`;
@@ -13,9 +13,9 @@ const adminLink = () => `${location.origin}/admin/`;
 function inviteMessage(email) {
   return `Bonjour, je t'ai ajouté(e) comme administrateur du site CV-EMVORA.\n`
     + `1. Ouvre ${adminLink()}\n`
-    + `2. Clique sur « Première connexion ou mot de passe oublié ? » et indique l'adresse ${email}.\n`
-    + `3. Ouvre le lien reçu par e-mail et choisis ton mot de passe.\n`
-    + `Ensuite, tu te connectes avec cette adresse et ce mot de passe.`;
+    + `2. Tape ton adresse ${email} puis « Continuer ».\n`
+    + `3. Choisis ton mot de passe (au moins 8 caractères).\n`
+    + `Ensuite, tu te connectes avec cette adresse et ce mot de passe. Aucun e-mail n'est envoyé.`;
 }
 
 /** Owners only (also enforced by the database): add, change and remove administrators. */
@@ -54,7 +54,8 @@ export async function renderTeam(view, ctx) {
               <option value="editor" ${m.role === 'editor' ? 'selected' : ''}>Éditeur</option>
               <option value="owner" ${m.role === 'owner' ? 'selected' : ''}>Propriétaire</option>
             </select>
-            ${m.status !== 'active' ? '<button class="btn btn-outline btn-sm" type="button" data-act="share">Renvoyer les instructions</button>' : ''}
+            ${m.status === 'invited' ? '<button class="btn btn-outline btn-sm" type="button" data-act="share">Renvoyer les instructions</button>' : ''}
+            ${m.status !== 'invited' ? '<button class="btn btn-outline btn-sm" type="button" data-act="reset">Réinitialiser le mot de passe</button>' : ''}
             <button class="btn btn-sm btn-text-danger" type="button" data-act="remove" ${lastOwner ? 'disabled title="Il doit rester au moins un propriétaire"' : ''}>Retirer</button>
           </div>`}
         </article>`;
@@ -80,7 +81,8 @@ export async function renderTeam(view, ctx) {
       <section class="panel">
         <h2>Membres (${team.length})</h2>
         <div class="item-list">${team.map(row).join('')}</div>
-        <p class="hint mt-2">Une personne retirée perd l’accès immédiatement. Il reste toujours au moins un propriétaire.</p>
+        <p class="hint mt-2">Une personne retirée perd l’accès immédiatement. Il reste toujours au moins un propriétaire.
+          Mot de passe oublié : <strong>Réinitialiser le mot de passe</strong>, puis la personne en crée un nouveau sur la page de connexion. Pour votre propre mot de passe : <a href="#/account">Mon compte</a>.</p>
       </section>`;
     bind();
   }
@@ -92,8 +94,8 @@ export async function renderTeam(view, ctx) {
         <h2>Prochaine étape pour ${esc(email)}</h2>
         <ol>
           <li>Ouvrir <strong>${esc(adminLink())}</strong></li>
-          <li>Cliquer sur <strong>Première connexion ou mot de passe oublié ?</strong> et indiquer cette adresse.</li>
-          <li>Ouvrir le lien reçu par e-mail et choisir son mot de passe.</li>
+          <li>Taper cette adresse, puis <strong>Continuer</strong>.</li>
+          <li>Choisir son mot de passe. Aucun e-mail n’est envoyé.</li>
         </ol>
         <div class="toolbar-row">
           <a class="btn btn-primary btn-sm" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Envoyer les instructions sur WhatsApp ↗</a>
@@ -136,6 +138,21 @@ export async function renderTeam(view, ctx) {
       lastInvite = email;
       await draw();
       host.querySelector('[data-invite-help]')?.scrollIntoView({ block: 'nearest' });
+      return;
+    }
+    if (btn.dataset.act === 'reset') {
+      const ok = await confirmDialog({
+        title: `Réinitialiser le mot de passe de ${email} ?`,
+        text: 'Son mot de passe actuel ne fonctionnera plus. À sa prochaine visite sur la page de connexion, cette personne tapera son adresse et choisira un nouveau mot de passe.',
+        okLabel: 'Réinitialiser',
+      });
+      if (!ok) return;
+      try {
+        await ctx.api.resetAccount(email);
+        lastInvite = email;
+        toast(`Mot de passe de ${email} réinitialisé.`);
+      } catch (err) { toast(friendlyError(err).message); }
+      await draw();
       return;
     }
     if (btn.dataset.act === 'remove') {

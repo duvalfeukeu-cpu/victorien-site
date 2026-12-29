@@ -55,7 +55,7 @@ export async function renderProductForm(view, ctx, id) {
           <div class="field span-2">
             <span class="label">Univers *</span>
             <div class="segmented" role="radiogroup" aria-label="Univers">
-              <label><input type="radio" name="branch" value="lifestyle" ${p.branch === 'lifestyle' ? 'checked' : ''} /><span>Christine Villa</span></label>
+              <label><input type="radio" name="branch" value="lifestyle" ${p.branch === 'lifestyle' ? 'checked' : ''} /><span>Villa Christine</span></label>
               <label><input type="radio" name="branch" value="agriculture" ${p.branch === 'agriculture' ? 'checked' : ''} /><span>EMVORA Agrifoods</span></label>
             </div>
           </div>
