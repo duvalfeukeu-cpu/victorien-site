@@ -12,6 +12,9 @@ export function friendlyError(err) {
   if (err instanceof StoreError) return err;
   const code = err.code || '';
   const msg = err.message || String(err);
+  if (code === 'PGRST202' || /could not find the function/i.test(msg)) {
+    return new StoreError("La base de données n'est pas à jour : dans Supabase › SQL Editor, exécutez le fichier supabase/schema.sql (en entier), puis réessayez.", 'schema_outdated');
+  }
   if (/database error saving new user|has not been invited/i.test(msg)) {
     return new StoreError("Vous n'avez pas accès à l'administration : cette adresse n'a pas été ajoutée par le propriétaire du site.", 'not_invited');
   }

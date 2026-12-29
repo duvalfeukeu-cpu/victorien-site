@@ -416,3 +416,7 @@ create policy "product-images: admin update" on storage.objects
 drop policy if exists "product-images: admin delete" on storage.objects;
 create policy "product-images: admin delete" on storage.objects
   for delete to authenticated using (bucket_id = 'product-images' and public.is_admin());
+
+-- Tell the Supabase API about new or changed functions right away
+-- (otherwise: "Could not find the function … in the schema cache").
+notify pgrst, 'reload schema';
